@@ -12,7 +12,7 @@ func agentScanner() *Scanner {
 	return &Scanner{Name: "swarm", Mode: "deep", Target: Web,
 		Build: &Build{Git: "https://github.com/x/y", Commit: strings.Repeat("a", 40)},
 		Args:  []string{"scan", "{url}", "{model}"}, Output: "*.json", Format: SwarmJSON, Estimate: "1m", Timeout: "2m",
-		Rule: "SCN931", Domain: "web", Techniques: []string{"T1190"}, Solution: "fix", Licence: "AGPL-3.0", URL: "https://x",
+		Rule: "SCN931", Domain: "web", Techniques: []string{"T1190"}, Solution: "fix", Licence: "AGPL-3.0", URL: "https://x", Outcome: OutcomeHeal,
 		Model: []ModelOption{
 			{When: "SN_TEST_KEY_A", Env: map[string]string{"AGENT_KEY": "SN_TEST_KEY_A"}, Set: map[string]string{"AGENT_PROVIDER": "claude"},
 				Args: []string{"--provider", "claude"}, Egress: []string{"api.anthropic.com:443"}},

@@ -68,11 +68,74 @@ func ParseMode(s string) (Mode, error) {
 	return 0, fmt.Errorf("mode %q: use normal (up to 15 minutes), deep (up to 1 hour) or ultra (up to 6 hours)", s)
 }
 
-// Target is what a scanner reads.
+// Target is what a scanner reads. Every target is read-only toward the company.
 const (
 	Repo = "repo" // the company's files, mounted read-only at /src
 	Web  = "web"  // an app running in the mirror, reached at {url}
+
+	// Inputs mounted read-only at /in ({in}). The provider targets (cloud, identity, saas) and cluster reach out
+	// only through Securenetes' egress proxy, to exactly the host:port pairs the entry (and the input) allow.
+	Cloud    = "cloud"    // short-lived read-only cloud credentials (a folder: config and credentials files)
+	Cluster  = "cluster"  // a read-only kubeconfig; egress only to its API server
+	Host     = "host"     // a snapshot of a host's file system (collect host), never the live host
+	Events   = "events"   // a recorded runtime event stream (capture or JSON lines), read as input
+	Identity = "identity" // a read-only identity-provider token
+	SaaS     = "saas"     // a read-only SaaS API token
+	Package  = "package"  // a mobile or software package (APK, AAB, IPA, archive)
+	// Endpoints inside the mirror, reached at {url}: the mirror network has no way out.
+	Network   = "network"   // a host or segment of the network mirror
+	Datastore = "datastore" // a database copy in the mirror; values never leave it
+	AI        = "ai"        // an AI app or agent endpoint in the mirror
 )
+
+// targets says how each target reaches what it reads.
+var targets = map[string]struct {
+	input    bool // a read-only file or folder at /in
+	endpoint bool // an address inside the mirror
+	provider bool // reaches a provider's API through the egress proxy (egress required)
+}{
+	Repo: {}, Web: {endpoint: true},
+	Cloud: {input: true, provider: true}, Identity: {input: true, provider: true}, SaaS: {input: true, provider: true},
+	Cluster: {input: true}, Host: {input: true}, Events: {input: true}, Package: {input: true},
+	Network: {endpoint: true}, Datastore: {endpoint: true}, AI: {endpoint: true},
+}
+
+// InputTarget reports whether target reads a file or folder mounted at /in.
+func InputTarget(t string) bool { return targets[t].input }
+
+// EndpointTarget reports whether target reads an address inside the mirror (web, network, datastore, ai).
+func EndpointTarget(t string) bool { return targets[t].endpoint }
+
+// Outcomes every finding class ends in (N10): a heal proven on the mirror, a jail (block-only, reversible), or an
+// action plan with owner and verify command when neither can be done safely.
+const (
+	OutcomeHeal = "heal"
+	OutcomeJail = "jail"
+	OutcomePlan = "plan"
+)
+
+var outcomes = map[string]bool{OutcomeHeal: true, OutcomeJail: true, OutcomePlan: true}
+
+// licences are the licences an adapter may carry: each lets Securenetes run the tool unmodified in its own
+// container next to AGPL-3.0 software. An entry names one of them first (a note may follow in brackets or after
+// " / "); anything else is refused. Each licence is read at pin time, never taken from memory.
+var licences = map[string]bool{
+	"Apache-2.0": true, "MIT": true, "BSD-2-Clause": true, "BSD-3-Clause": true, "ISC": true, "MPL-2.0": true,
+	"GPL-2.0": true, "GPL-3.0": true, "AGPL-3.0": true, "LGPL-2.1": true, "LGPL-3.0": true,
+	"Nmap Public Source License": true,
+}
+
+// LicenceID is the licence an entry names (the text before any bracketed note or " / ").
+func LicenceID(l string) string {
+	id := l
+	if i := strings.Index(id, " ("); i >= 0 {
+		id = id[:i]
+	}
+	if i := strings.Index(id, " / "); i >= 0 {
+		id = id[:i]
+	}
+	return strings.TrimSpace(id)
+}
 
 // Formats a scanner may write.
 const (
@@ -118,7 +181,12 @@ type Scanner struct {
 	Solution   string   `yaml:"solution"`
 	Licence    string   `yaml:"licence"`
 	URL        string   `yaml:"url"`
-	Asset      *Asset   `yaml:"asset"`
+	// Outcome is what its findings end in: heal, jail or plan (crawlers make no findings and name none).
+	Outcome string `yaml:"outcome"`
+	// Egress is the host:port pairs a provider target (cloud, identity, saas) may reach through the egress proxy,
+	// and nothing else. A cluster entry gets its API server from the input instead.
+	Egress []string `yaml:"egress"`
+	Asset  *Asset   `yaml:"asset"`
 	// Fields is where a json report keeps each part of a finding (format json only): a tool plugs in with no code.
 	Fields *FieldMap `yaml:"fields"`
 	// DB is the scanner's own vulnerability database: fetched once and kept between checks, each run reading a
@@ -175,16 +243,31 @@ var (
 	techRe   = regexp.MustCompile(`^T[0-9]{4}(\.[0-9]{3})?$`)
 	refRe    = regexp.MustCompile(`^[A-Za-z0-9._/-]{1,100}$`)
 	holderRe = regexp.MustCompile(`\{[a-z]+\}`)
+	egressRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9.-]*[a-z0-9])?:[0-9]{1,5}$`)
 )
 
 // Domains a scanner's findings may fall under on the dashboard.
-var Domains = map[string]bool{"code": true, "deps": true, "web": true, "kubernetes": true, "cicd": true}
+var Domains = map[string]bool{"code": true, "deps": true, "web": true, "kubernetes": true, "cicd": true,
+	"cloud": true, "identity": true, "saas": true, "runtime": true, "network": true, "host": true, "data": true,
+	"mobile": true, "ai": true, "attack-agent": true, "forensics": true, "asm": true, "iac": true, "secrets": true,
+	"supply-chain": true}
 
-var holders = map[string]map[string]bool{
-	Repo: {"{src}": true, "{out}": true, "{assets}": true, "{db}": true},
-	Web: {"{url}": true, "{host}": true, "{out}": true, "{assets}": true, "{targets}": true, "{requests}": true,
-		"{seeds}": true, "{model}": true},
-}
+var holders = func() map[string]map[string]bool {
+	h := map[string]map[string]bool{
+		Repo: {"{src}": true, "{out}": true, "{assets}": true, "{db}": true},
+		Web: {"{url}": true, "{host}": true, "{out}": true, "{assets}": true, "{targets}": true, "{requests}": true,
+			"{seeds}": true, "{model}": true},
+	}
+	for t, how := range targets {
+		switch {
+		case how.input:
+			h[t] = map[string]bool{"{in}": true, "{out}": true, "{assets}": true, "{db}": true}
+		case how.endpoint && t != Web:
+			h[t] = map[string]bool{"{url}": true, "{host}": true, "{out}": true, "{assets}": true, "{model}": true}
+		}
+	}
+	return h
+}()
 
 // check refuses an entry that could run unpinned code, write outside its folder, outlive its mode or leave a
 // finding without a technique.
@@ -199,8 +282,26 @@ func (s *Scanner) check() error {
 	if s.mode, err = ParseMode(s.Mode); err != nil {
 		return bad("%v", err)
 	}
-	if s.Target != Repo && s.Target != Web {
-		return bad("target must be repo or web")
+	how, known := targets[s.Target]
+	if !known {
+		return bad("target %q is not one Securenetes runs (repo, web, cloud, cluster, host, events, identity, saas, package, network, datastore, ai)", s.Target)
+	}
+	if id := LicenceID(s.Licence); s.Licence != "" && !licences[id] {
+		return bad("licence %q is not on the allow-list of licences Securenetes may run next to AGPL-3.0 (an unknown licence is refused)", id)
+	}
+	switch {
+	case how.provider && len(s.Egress) == 0:
+		return bad("a %s scanner reaches its provider only through the egress proxy: name the host:port pairs in egress", s.Target)
+	case !how.provider && len(s.Egress) > 0:
+		return bad("egress is only for cloud, identity and saas scanners (a cluster scanner gets its API server from the input)")
+	}
+	for _, e := range s.Egress {
+		if !egressRe.MatchString(e) {
+			return bad("egress %q is not host:port", e)
+		}
+	}
+	if s.Target != Repo && s.Network != "" {
+		return bad("network is only for repo scanners; a %s scanner's way out is fixed by its target", s.Target)
 	}
 	if s.Build == nil && !imageRe.MatchString(s.Image) {
 		return bad("image must be pinned as name:tag@sha256:<digest> (or built from a pinned commit)")
@@ -277,8 +378,8 @@ func (s *Scanner) check() error {
 		if s.Target != Web {
 			return bad("a crawler maps an app in the mirror: its target is web")
 		}
-		if s.Rule != "" || s.Domain != "" || len(s.Techniques) > 0 || s.Solution != "" || len(s.Files) > 0 {
-			return bad("a crawler makes no findings: leave rule, domain, techniques, solution and files out")
+		if s.Rule != "" || s.Domain != "" || len(s.Techniques) > 0 || s.Solution != "" || len(s.Files) > 0 || s.Outcome != "" {
+			return bad("a crawler makes no findings: leave rule, domain, techniques, solution, files and outcome out")
 		}
 		if s.Licence == "" || !strings.HasPrefix(s.URL, "https://") {
 			return bad("licence and an https url are required")
@@ -301,6 +402,9 @@ func (s *Scanner) check() error {
 	}
 	if strings.TrimSpace(s.Solution) == "" || s.Licence == "" || !strings.HasPrefix(s.URL, "https://") {
 		return bad("solution, licence and an https url are required")
+	}
+	if !outcomes[s.Outcome] {
+		return bad("outcome must be heal, jail or plan: every finding ends in one (N10)")
 	}
 	for _, f := range s.Files {
 		if _, err := filepath.Match(f, "x"); err != nil || strings.HasPrefix(f, "/") || strings.Contains(f, "..") ||
@@ -452,4 +556,64 @@ func TechniquesOf(rule string) []string {
 		return append([]string(nil), s.Techniques...)
 	}
 	return nil
+}
+
+// Entry is one adapter as the catalogue page and `securenetes catalogue` show it.
+type Entry struct {
+	Name    string `json:"name"`
+	Domain  string `json:"domain"` // "crawl" for a crawler (it maps an app, it files no findings)
+	Target  string `json:"target"`
+	Mode    string `json:"mode"`
+	Version string `json:"version"`
+	Licence string `json:"licence"`
+	Reaches string `json:"reaches"` // where it may go: nothing, the mirror, its provider, or what leaves for its database
+	Outcome string `json:"outcome,omitempty"`
+	Recall  string `json:"recall"` // measured by the quality gate (N3), or "not measured yet"
+	URL     string `json:"url"`
+}
+
+// Entries lists every adapter, by domain and then name.
+func (c *Catalog) Entries() []Entry {
+	out := make([]Entry, 0, len(c.Scanners))
+	for _, s := range c.Scanners {
+		e := Entry{Name: s.Name, Domain: s.Domain, Target: s.Target, Mode: s.Mode, Licence: s.Licence, Outcome: s.Outcome,
+			Recall: "not measured yet", URL: s.URL}
+		if s.Crawler() {
+			e.Domain = "crawl"
+		}
+		switch {
+		case s.Build != nil:
+			e.Version = "built from a pinned commit"
+		default:
+			v := s.Image[strings.LastIndex(s.Image[:strings.Index(s.Image, "@")], ":")+1 : strings.Index(s.Image, "@")]
+			e.Version = v
+		}
+		e.Reaches = s.reaches()
+		out = append(out, e)
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].Domain != out[j].Domain {
+			return out[i].Domain < out[j].Domain
+		}
+		return out[i].Name < out[j].Name
+	})
+	return out
+}
+
+func (s *Scanner) reaches() string {
+	how := targets[s.Target]
+	switch {
+	case s.Agent():
+		return "the mirror, and its model through the egress proxy"
+	case how.endpoint:
+		return "the mirror only"
+	case how.provider:
+		return "only " + strings.Join(s.Egress, ", ") + " through the egress proxy"
+	case s.Target == Cluster:
+		return "only its cluster's API server, through the egress proxy"
+	case s.Target == Repo && s.Network == "internet":
+		return "the internet, for its vulnerability database or advisory lookups"
+	default:
+		return "nothing (no network)"
+	}
 }

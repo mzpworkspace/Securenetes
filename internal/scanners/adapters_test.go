@@ -62,6 +62,22 @@ func TestAdapterGoldens(t *testing.T) {
 		t.Fatalf("clean twin: %v %+v", err, leads)
 	}
 
+	nb := shipped(t, "naabu")
+	if nb.Target != Network || nb.Format != JSON || nb.Domain != "network" || nb.Licence != "MIT" || nb.Outcome != OutcomePlan {
+		t.Fatalf("naabu entry: %+v", nb)
+	}
+	// recorded from naabu v2.8.0 (the pinned image) scanning a container in an internal docker network
+	leads, err = parseFields(nb.Fields, fixture(t, "naabu.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(leads) != 1 || leads[0].ID != "8080" || leads[0].Where != "sn-a1-web" || leads[0].Severity != "info" {
+		t.Fatalf("naabu leads: %+v", leads)
+	}
+	if leads, err := parseFields(nb.Fields, fixture(t, "naabu-clean.jsonl")); err != nil || len(leads) != 0 {
+		t.Fatalf("naabu clean twin: %v %+v", err, leads)
+	}
+
 	zz := shipped(t, "zizmor")
 	if zz.Format != SARIF || zz.Domain != "cicd" || zz.Network != "none" || zz.Licence != "MIT" {
 		t.Fatalf("zizmor entry: %+v", zz)
@@ -122,6 +138,7 @@ func TestNewToolPlugsInWithYAMLOnly(t *testing.T) {
     techniques: [T1190]
     solution: "Upgrade the package."
     licence: MIT
+    outcome: heal
     url: https://example.com/depcheck
   - name: webprobe-x
     mode: deep
@@ -138,6 +155,7 @@ func TestNewToolPlugsInWithYAMLOnly(t *testing.T) {
     techniques: [T1190]
     solution: "Fix the page."
     licence: Apache-2.0
+    outcome: heal
     url: https://example.com/webprobe
 `
 	if err := os.WriteFile(filepath.Join(dir, "extra.yaml"), []byte(entry), 0o644); err != nil {

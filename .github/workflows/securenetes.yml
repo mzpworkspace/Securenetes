@@ -72,7 +72,7 @@ jobs:
         with:
           go-version-file: go.mod
       - run: tools/mirror-plane.sh start "$RUNNER_TEMP/mirror"
-      - run: SN_MIRROR_CONTEXT=sn-mirror SN_DOCKER_MIRROR=1 SN_PURPLE_FALCO=1 go test ./internal/mirror ./internal/prove ./internal/purple ./cmd/securenetes -v -run 'Real|Defence|OurFix'
+      - run: SN_MIRROR_CONTEXT=sn-mirror SN_DOCKER_MIRROR=1 SN_PURPLE_FALCO=1 go test ./internal/mirror ./internal/prove ./internal/purple ./internal/scanners ./cmd/securenetes -v -run 'Real|Defence|OurFix'
         env:
           # Linux host mirrors: each OS is rebuilt from the snapshot, attacked, healed by the real script, attacked again
           SN_HOST_MIRROR_OS: "ubuntu:24.04,debian:12,amzn:2023,rocky:9,alpine:3.20"

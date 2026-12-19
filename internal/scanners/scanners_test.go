@@ -55,7 +55,7 @@ func TestModesAndCaps(t *testing.T) {
 func good() *Scanner {
 	return &Scanner{Name: "xs", Mode: "normal", Target: Repo, Image: "a/b:1@sha256:" + strings.Repeat("a", 64),
 		Args: []string{"{src}"}, Output: "o.sarif", Format: SARIF, Network: "none", Estimate: "1m", Timeout: "2m",
-		Rule: "SCN901", Domain: "code", Techniques: []string{"T1190"}, Solution: "fix", Licence: "MIT", URL: "https://x"}
+		Rule: "SCN901", Domain: "code", Techniques: []string{"T1190"}, Solution: "fix", Licence: "MIT", URL: "https://x", Outcome: OutcomePlan}
 }
 
 func TestCatalogRefusesUnsafeEntries(t *testing.T) {

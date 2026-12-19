@@ -66,15 +66,27 @@ func (f *FieldMap) check(target string) error {
 	if f.ID == "" {
 		return fmt.Errorf("fields.id is required: every finding needs the tool's id for it")
 	}
-	switch target {
-	case Repo:
+	switch {
+	case target == Repo:
 		if f.File == "" || f.URL != "" || f.Method != "" || f.Param != "" {
 			return fmt.Errorf("fields: a repo scanner names the file (and line), not url, method or param")
 		}
-	case Web:
+	case target == Web:
 		if f.URL == "" || f.File != "" || f.Line != "" {
 			return fmt.Errorf("fields: a web scanner names the url, not file or line")
 		}
+	case InputTarget(target):
+		// The place is what the input holds: a path in a host snapshot or package, a cloud resource id, a
+		// Kubernetes object, an event's rule. It goes in file.
+		if f.File == "" || f.URL != "" || f.Method != "" || f.Param != "" {
+			return fmt.Errorf("fields: a %s scanner names the place in file (a path or resource id), not url, method or param", target)
+		}
+	case EndpointTarget(target):
+		if f.URL == "" || f.File != "" || f.Line != "" {
+			return fmt.Errorf("fields: a %s scanner names the url (or host:port), not file or line", target)
+		}
+	default:
+		return fmt.Errorf("fields: unknown target %q", target)
 	}
 	if f.Severity == "" && f.Score == "" && f.Default == "" {
 		return fmt.Errorf("fields: name severity, score or a default level, so a finding is not ranked by guess")

@@ -20,7 +20,7 @@ func reader() *Scanner {
 	return &Scanner{Name: "reader", Mode: "deep", Target: Web, Image: "a/b:1@sha256:" + strings.Repeat("a", 64),
 		Args: []string{"reader", "-l", "{requests}", "-u", "{targets}"}, Output: "r.jsonl", Format: Nuclei,
 		Estimate: "1m", Timeout: "2m", Rule: "SCN930", Domain: "web", Techniques: []string{"T1190"}, Solution: "fix",
-		Licence: "MIT", URL: "https://x"}
+		Licence: "MIT", URL: "https://x", Outcome: OutcomeHeal}
 }
 
 func TestCatalogCrawlerEntries(t *testing.T) {

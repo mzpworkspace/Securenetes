@@ -50,6 +50,7 @@ usage: securenetes [--license TOKEN|FILE] [--lock FILE] COMMAND ...
   ask      "QUESTION"                   answer from the index, fixes first
   report   --k8s P --cicd P --deps P    Markdown PR report, solution first
            [--hosts P --aws P]          also collected hosts (and their network) and AWS accounts
+  catalogue [--json]                    every adapter: domain, target, version, licence, reach, outcome, recall
   sweep    PATH... [--mode M]           open-source scanners in turn: normal 15 min, deep 1 h, ultra 6 h;
            [--app IMAGE=PORT] [--plan]  web apps are rebuilt in the mirror and attacked only there
   mirror   PATH... [-o OUT]             canaried copy of the manifests for the twin
@@ -178,6 +179,8 @@ func runWith(args []string, stdout, stderr io.Writer, entitle func(lic string) l
 		code, err = cmdReport(c, rest)
 	case "sweep":
 		code, err = cmdSweep(c, rest)
+	case "catalogue", "catalog":
+		code, err = cmdCatalogue(c, rest)
 	case "knowledge":
 		code, err = cmdKnowledge(c, rest)
 	case "ask":

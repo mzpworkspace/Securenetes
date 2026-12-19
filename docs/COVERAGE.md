@@ -23,7 +23,7 @@ listed as failed in the check's own report. Nothing here is a plan dressed up as
 | Web apps on the mirror | covered | `zap-baseline`, `zap-full`, `zap-full-ajax`, `nuclei-quick`, `nuclei-dast`, `nuclei-full`, `nuclei-dast-high`, `wapiti`, `wapiti-all`, `sqlmap`, `sqlmap-max`, `nikto`, `dalfox` |
 | Crawling the web app | covered | `katana`, `katana-deep` (crawlers, no findings of their own) |
 | AI attack agents | covered | `pentest-swarm`, `pentest-swarm-full` (every claim replayed by the mirror before it counts) |
-| Open ports and services | covered | `nmap-vuln` (on the mirror only) |
+| Open ports and services | covered | `nmap-vuln` (on the mirror only), `naabu` (network target: hosts and segments of the network mirror) |
 | Exploited in the wild | covered | engine `exploited` (CISA KEV, EPSS): leads attackers use go first |
 | Proof | covered | engine `prove`: SQL, XSS, file, command and redirect holes replayed with Securenetes's own oracle |
 | Container images of the apps | partial | `trivy` reads the files; image CVEs only with `--cve` on manifests (`images`), not yet on the images the mirror runs |

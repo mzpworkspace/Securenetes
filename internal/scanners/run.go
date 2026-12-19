@@ -32,6 +32,7 @@ type Plan struct {
 	Mode     Mode
 	Src      []string  // the company's folders (read-only)
 	Apps     []App     // apps already running on Net
+	Inputs   []Input   // what the other targets read (cloud, cluster, host, events, identity, saas, package, network, datastore, ai)
 	Net      string    // the mirror's internal network ("" when no app runs)
 	Docker   []string  // docker command, e.g. ["docker"] or ["sudo", "docker"]
 	Work     string    // scratch folder for scanner output
@@ -47,6 +48,51 @@ type Plan struct {
 	targets map[string]*targetList // each app's {targets} list, filled by the crawlers
 	dbs     *dbs                   // each scanner's database, fetched at most once per check
 	timings Timings                // how long each scanner took here before (nil: the catalog's estimates)
+}
+
+// Input is one thing a non-repo, non-web scanner reads. An input target (cloud, cluster, host, events, identity,
+// saas, package) gets Path mounted read-only at /in; an endpoint target (network, datastore, ai) gets URL, an
+// address inside the mirror. Allow adds host:port pairs the scanner may reach through the egress proxy (a cluster's
+// API server); a provider target adds them to its entry's egress.
+type Input struct {
+	Target string
+	Name   string // what the company calls it
+	Path   string
+	URL    string
+	Allow  []string
+}
+
+func (in Input) check(net string) error {
+	how, ok := targets[in.Target]
+	switch {
+	case !ok || in.Target == Repo || in.Target == Web:
+		return fmt.Errorf("input %q: target %q is not an input target (repo and web have their own fields)", in.Name, in.Target)
+	case strings.TrimSpace(in.Name) == "":
+		return fmt.Errorf("an input for %s has no name", in.Target)
+	case how.input:
+		if in.Path == "" || in.URL != "" {
+			return fmt.Errorf("input %q: a %s input is a file or folder (path), not an address", in.Name, in.Target)
+		}
+		if _, err := os.Stat(in.Path); err != nil {
+			return fmt.Errorf("input %q: %v", in.Name, err)
+		}
+	case how.endpoint:
+		if in.URL == "" || in.Path != "" {
+			return fmt.Errorf("input %q: a %s input is an address in the mirror (url), not a path", in.Name, in.Target)
+		}
+		if net == "" {
+			return fmt.Errorf("input %q: a %s scanner only runs against the mirror, and no mirror network is set", in.Name, in.Target)
+		}
+	}
+	if len(in.Allow) > 0 && !how.provider && in.Target != Cluster {
+		return fmt.Errorf("input %q: only cluster and provider inputs may allow egress", in.Name)
+	}
+	for _, a := range in.Allow {
+		if !egressRe.MatchString(a) {
+			return fmt.Errorf("input %q: allow %q is not host:port", in.Name, a)
+		}
+	}
+	return nil
 }
 
 // Run is what one scanner run did.
@@ -80,8 +126,9 @@ type Result struct {
 // Job is one scanner against one target.
 type Job struct {
 	Scanner *Scanner
-	Target  string // folder or URL
+	Target  string // folder, file or URL
 	Name    string // what the company calls the target
+	input   int    // 1 + the index of its Input (0: a repo folder or a web app)
 }
 
 // Order is the run order for a day: core scanners by mode, then the daily pool, turned by one place each day.
@@ -122,12 +169,24 @@ func (c *Catalog) Jobs(p Plan) ([]Job, time.Duration) {
 		switch s.Target {
 		case Repo:
 			for _, d := range p.Src {
-				jobs = append(jobs, Job{s, d, d})
+				jobs = append(jobs, Job{Scanner: s, Target: d, Name: d})
 				est += p.timings.Expect(s)
 			}
 		case Web:
 			for _, a := range p.Apps {
-				jobs = append(jobs, Job{s, a.URL, a.Name})
+				jobs = append(jobs, Job{Scanner: s, Target: a.URL, Name: a.Name})
+				est += p.timings.Expect(s)
+			}
+		default:
+			for i, in := range p.Inputs {
+				if in.Target != s.Target {
+					continue
+				}
+				t := in.Path
+				if t == "" {
+					t = in.URL
+				}
+				jobs = append(jobs, Job{Scanner: s, Target: t, Name: in.Name, input: i + 1})
 				est += p.timings.Expect(s)
 			}
 		}
@@ -160,6 +219,11 @@ func (c *Catalog) Execute(ctx context.Context, p Plan) (*Result, error) {
 		u, err := url.Parse(a.URL)
 		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || p.Net == "" {
 			return nil, fmt.Errorf("app %q: web scanners only run against an app in the mirror (http://alias:port)", a.Name)
+		}
+	}
+	for _, in := range p.Inputs {
+		if err := in.check(p.Net); err != nil {
+			return nil, err
 		}
 	}
 	if p.Log == nil {
@@ -477,6 +541,42 @@ func (c *Catalog) runRaw(ctx context.Context, p Plan, j Job, limit time.Duration
 			}
 			t.mu.Unlock()
 		}
+	default:
+		if j.input == 0 || j.input > len(p.Inputs) {
+			return nil, fmt.Errorf("a %s scanner ran without its input", s.Target)
+		}
+		in := p.Inputs[j.input-1]
+		how := targets[s.Target]
+		if how.endpoint {
+			args = append(args, "--network", p.Net)
+			repl["{url}"] = in.URL
+			repl["{host}"] = hostOf(in.URL)
+			break
+		}
+		abs, err := filepath.Abs(in.Path)
+		if err != nil {
+			return nil, err
+		}
+		args = append(args, "-v", abs+":"+InputMount+":ro")
+		repl["{in}"] = InputMount
+		allow := append(append([]string{}, s.Egress...), in.Allow...)
+		if len(allow) == 0 {
+			args = append(args, "--network", "none")
+			break
+		}
+		// A provider (or a cluster's API server): the scanner sits on a network of its own with no way out, and
+		// the egress proxy on it reaches exactly the allowed host:port pairs.
+		netArgs, stop, report, err := p.providerEgress(ctx, out, allow)
+		if err != nil {
+			return nil, err
+		}
+		defer func() {
+			if egressNote != nil {
+				*egressNote = report()
+			}
+			stop()
+		}()
+		args = append(args, netArgs...)
 	}
 	if s.Asset != nil {
 		dir, err := fetchAsset(ctx, p.Cache, s.Asset)
@@ -554,7 +654,12 @@ func (c *Catalog) runRaw(ctx context.Context, p Plan, j Job, limit time.Duration
 		}
 	}
 	if err != nil && s.Output == "-" && !printed.over && runErr == nil && s.Format == JSON && s.Fields.Records == "" {
-		return nil, nil // a JSON-lines tool prints nothing when it finds nothing: only a clean exit is "none"
+		// a JSON-lines tool prints nothing when it finds nothing: only a clean exit is "none". Some exit 0 after a
+		// fatal error (projectdiscovery tools print FTL): that is a failure, never "nothing found"
+		if bytes.Contains(tail.Bytes(), []byte("FTL")) {
+			return nil, fmt.Errorf("printed nothing and stopped with an error: %s", clean(why(tail.String(), 300), 320))
+		}
+		return nil, nil
 	}
 	if err != nil {
 		msg := why(tail.String(), 300)

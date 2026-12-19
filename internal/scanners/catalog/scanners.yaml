@@ -24,6 +24,7 @@ scanners:
     techniques: [T1190, T1552.001]
     solution: "Upgrade the package to the fixed version, move the key to a secret store and rotate it, or fix the IaC setting named."
     licence: Apache-2.0
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/aquasecurity/trivy
 
   - name: gitleaks
@@ -41,6 +42,7 @@ scanners:
     techniques: [T1552.001]
     solution: "Revoke and rotate the key now (it is exposed), then load it from a secret store at run time; never commit it again."
     licence: MIT
+    outcome: plan # an action plan with owner and verify command
     url: https://github.com/gitleaks/gitleaks
 
   - name: semgrep
@@ -58,6 +60,7 @@ scanners:
     techniques: [T1190]
     solution: "Fix the code at the line named: validate and encode input, use parameterised queries and never pass input to a shell."
     licence: LGPL-2.1 (engine) / rules under their own terms
+    outcome: plan # an action plan with owner and verify command
     url: https://github.com/semgrep/semgrep
 
   - name: zap-baseline
@@ -75,6 +78,7 @@ scanners:
     techniques: [T1190]
     solution: "Set the missing header or fix the response named; for a version leak, turn off the version banner."
     licence: Apache-2.0
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/zaproxy/zaproxy
 
   - name: nuclei-quick
@@ -92,6 +96,7 @@ scanners:
     techniques: [T1190, T1552.001]
     solution: "Close what the template found: remove the exposed file or panel from the web root, change the default login, fix the setting."
     licence: MIT (engine and templates)
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/projectdiscovery/nuclei
     asset: {git: "https://github.com/projectdiscovery/nuclei-templates", ref: v10.5.4, mount: /templates}
 
@@ -112,6 +117,7 @@ scanners:
     techniques: [T1190, T1530, T1611]
     solution: "Fix the infrastructure-as-code setting named (Terraform, CloudFormation, Kubernetes, Dockerfile, Helm) before it is applied."
     licence: Apache-2.0
+    outcome: plan # an action plan with owner and verify command
     url: https://github.com/bridgecrewio/checkov
 
   - name: kics
@@ -130,6 +136,7 @@ scanners:
     techniques: [T1190, T1530, T1611]
     solution: "Fix the infrastructure-as-code setting named; the query's description says what the safe value is."
     licence: Apache-2.0
+    outcome: plan # an action plan with owner and verify command
     url: https://github.com/Checkmarx/kics
 
   - name: kube-linter
@@ -149,6 +156,7 @@ scanners:
     techniques: [T1611, T1068]
     solution: "Fix the Kubernetes object named: drop privileges, pin the image, set limits and a read-only root filesystem."
     licence: Apache-2.0
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/stackrox/kube-linter
 
   - name: gosec
@@ -168,6 +176,7 @@ scanners:
     techniques: [T1190]
     solution: "Fix the Go code at the line named: parameterise SQL, never pass input to a shell, check errors, set timeouts."
     licence: Apache-2.0
+    outcome: plan # an action plan with owner and verify command
     url: https://github.com/securego/gosec
 
   - name: osv-scanner
@@ -187,6 +196,7 @@ scanners:
     techniques: [T1190]
     solution: "Upgrade the package to a version the advisory names as fixed."
     licence: Apache-2.0
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/google/osv-scanner
 
   - name: grype
@@ -210,6 +220,7 @@ scanners:
     techniques: [T1190]
     solution: "Upgrade the package to the fixed version grype names."
     licence: Apache-2.0
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/anchore/grype
 
   # Keys its detectors know by shape (cloud, payment, chat, database URLs), next to gitleaks's rules. It reads
@@ -236,6 +247,7 @@ scanners:
     techniques: [T1552.001]
     solution: "Revoke and rotate the key now (it is exposed), then load it from a secret store at run time; never commit it again."
     licence: AGPL-3.0 (run unmodified in its own container)
+    outcome: plan # an action plan with owner and verify command
     url: https://github.com/trufflesecurity/trufflehog
 
   # The build pipeline itself: GitHub Actions workflows an attacker can inject into, steal tokens from or swap a
@@ -257,6 +269,7 @@ scanners:
     techniques: [T1552.001] # a hijacked workflow takes the job's token and secrets
     solution: "Fix the workflow line named: pass untrusted input through an env variable, pin actions to a full commit, give the token only the permissions the job needs."
     licence: MIT
+    outcome: plan # an action plan with owner and verify command
     url: https://github.com/zizmorcore/zizmor
 
   # Mobile app code (Android and iOS): insecure storage, weak crypto, WebView and intent holes, logging of secrets.
@@ -277,6 +290,7 @@ scanners:
     techniques: [T1552.001] # keys and tokens left in the app or its storage
     solution: "Fix the code at the line named: keep secrets out of the app and its logs, use the platform keystore, turn off WebView file and JavaScript access you do not need."
     licence: LGPL-3.0 (run unmodified in its own container)
+    outcome: plan # an action plan with owner and verify command
     url: https://github.com/MobSF/mobsfscan
 
   # ---------------- deep (a check of up to 1 hour) ----------------
@@ -308,6 +322,7 @@ scanners:
     techniques: [T1190]
     solution: "Fix the parameter the fuzzer broke: encode output, parameterise queries, allow-list redirects and fetch targets."
     licence: MIT (engine and templates)
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/projectdiscovery/nuclei
     asset: {git: "https://github.com/projectdiscovery/nuclei-templates", ref: v10.5.4, mount: /templates}
 
@@ -326,6 +341,7 @@ scanners:
     techniques: [T1190]
     solution: "Patch or upgrade what the template names (CVE), or remove the exposed component; the template's reference has the fix."
     licence: MIT (engine and templates)
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/projectdiscovery/nuclei
     asset: {git: "https://github.com/projectdiscovery/nuclei-templates", ref: v10.5.4, mount: /templates}
 
@@ -344,6 +360,7 @@ scanners:
     techniques: [T1190]
     solution: "Fix the input handling ZAP's active attack got through (encode output, parameterise queries, validate paths) at the URL named."
     licence: Apache-2.0
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/zaproxy/zaproxy
 
   - name: wapiti
@@ -361,6 +378,7 @@ scanners:
     techniques: [T1190]
     solution: "Fix the parameter named: parameterise SQL, encode output, never pass input to a shell or a file path, allow-list redirects."
     licence: GPL-2.0 (run as its own container, not linked)
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/wapiti-scanner/wapiti
 
   - name: sqlmap
@@ -378,6 +396,7 @@ scanners:
     techniques: [T1190]
     solution: "Use parameterised queries (prepared statements) for the parameter named; never build SQL from input."
     licence: GPL-2.0 (run as its own container, not linked)
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/sqlmapproject/sqlmap
 
   - name: nikto
@@ -394,6 +413,7 @@ scanners:
     techniques: [T1190]
     solution: "Remove the file or default page named, set the missing header, or update the server Nikto names."
     licence: GPL-2.0 (run as its own container, not linked)
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/sullo/nikto
 
   # Reflected, stored and DOM XSS on every parameter of the app's map (query fields and the ones it mines from the
@@ -422,6 +442,7 @@ scanners:
     techniques: [T1190]
     solution: "Encode the parameter named for the place it lands in the page (HTML, attribute or script) and add a strict Content-Security-Policy."
     licence: MIT
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/hahwul/dalfox
 
   # An AI agent swarm (an open-source tool, run as it is in its own container: AGPL-3.0, not part of Securenetes). It
@@ -459,6 +480,7 @@ scanners:
     techniques: [T1190]
     solution: "Fix the request the agent broke in the code; until then the virtual patch Securenetes proves on the mirror holds the line."
     licence: AGPL-3.0 (run unmodified in its own container)
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/Armur-Ai/Pentest-Swarm-AI
 
   # ---------------- ultra (a check of up to 6 hours) ----------------
@@ -494,6 +516,7 @@ scanners:
     techniques: [T1190]
     solution: "Fix the request the agent broke in the code; until then the virtual patch Securenetes proves on the mirror holds the line."
     licence: AGPL-3.0 (run unmodified in its own container)
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/Armur-Ai/Pentest-Swarm-AI
 
   - name: katana-deep
@@ -524,6 +547,7 @@ scanners:
     techniques: [T1190]
     solution: "Fix the parameter the fuzzer broke: encode output, parameterise queries, allow-list redirects and fetch targets."
     licence: MIT (engine and templates)
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/projectdiscovery/nuclei
     asset: {git: "https://github.com/projectdiscovery/nuclei-templates", ref: v10.5.4, mount: /templates}
 
@@ -542,6 +566,7 @@ scanners:
     techniques: [T1190]
     solution: "Fix the input handling ZAP's active attack got through (encode output, parameterise queries, validate paths) at the URL named."
     licence: Apache-2.0
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/zaproxy/zaproxy
 
   - name: sqlmap-max
@@ -559,6 +584,7 @@ scanners:
     techniques: [T1190]
     solution: "Use parameterised queries (prepared statements) for the parameter named; never build SQL from input."
     licence: GPL-2.0 (run as its own container, not linked)
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/sqlmapproject/sqlmap
 
   - name: wapiti-all
@@ -576,6 +602,7 @@ scanners:
     techniques: [T1190]
     solution: "Fix the parameter named: parameterise SQL, encode output, never pass input to a shell or a file path, allow-list redirects."
     licence: GPL-2.0 (run as its own container, not linked)
+    outcome: heal # a fix proven on the mirror
     url: https://github.com/wapiti-scanner/wapiti
 
   - name: nmap-vuln
@@ -592,4 +619,30 @@ scanners:
     techniques: [T1190]
     solution: "Close the ports the business does not use and patch the services Nmap's scripts flag."
     licence: Nmap Public Source License (run as its own container, not linked)
+    outcome: heal # a fix proven on the mirror
     url: https://nmap.org
+
+  # ---- network (A1: a host or segment of the network mirror, reached at {host}; the mirror has no way out) ----
+  - name: naabu
+    mode: normal
+    target: network
+    image: projectdiscovery/naabu:v2.8.0@sha256:03f64a9708841df1faa84d91644836212df54f17fa684c6362dbb87a6fb4128a
+    # connect scan (no raw sockets: the container keeps --cap-drop ALL); 127.0.0.11 is the mirror network's own
+    # resolver, so a host named by its alias in the mirror resolves (naabu does not read /etc/resolv.conf)
+    args: [-host, "{host}", -r, 127.0.0.11, -top-ports, "1000", -scan-type, c, -json, -silent, -disable-update-check]
+    output: "-"
+    format: json
+    fields: # JSON lines, one open port each
+      id: port
+      name: protocol
+      url: host
+      default: info
+    estimate: 1m
+    timeout: 5m
+    rule: SCN301
+    domain: network
+    techniques: [T1046]
+    solution: "Close the port, or let only the services that need it reach it (a firewall rule or a NetworkPolicy)."
+    licence: MIT
+    outcome: plan # an action plan with owner and verify command
+    url: https://github.com/projectdiscovery/naabu

@@ -103,7 +103,10 @@ var (
 var Severities = []string{"critical", "high", "medium", "low", "info"}
 
 var domains = map[string]bool{"kubernetes": true, "cicd": true, "deps": true, "host": true, "network": true, "aws": true,
-	"code": true, "web": true}
+	"code": true, "web": true,
+	// adapter domains (A1): the scanner catalogue may file findings under these, so reports carrying them are taken
+	"cloud": true, "identity": true, "saas": true, "runtime": true, "data": true, "mobile": true, "ai": true,
+	"attack-agent": true, "forensics": true, "asm": true, "iac": true, "secrets": true, "supply-chain": true}
 
 func text(field, s string) error {
 	if utf8.RuneCountInString(s) > MaxStr {
