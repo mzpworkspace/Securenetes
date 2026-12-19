@@ -1,12 +1,23 @@
 package orchestra
 
 import (
+	"context"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
+	"time"
+)
+
+// Event limits.
+const (
+	// StreamBatch is the most events one read of a stream or bridge takes.
+	StreamBatch = 1000
+	// EventRetention is how long events are kept by default. Audit lines are never pruned.
+	EventRetention = 30 * 24 * time.Hour
 )
 
 // Event is one change, in the order it was committed.
@@ -170,7 +181,10 @@ func (e *Engine) Audit(tenant string, after int64, limit int) ([]AuditEntry, err
 }
 
 // VerifyAudit walks the whole chain: every line must hash to what it says and point at the line before it.
-// It returns the number of lines checked, or the first sequence number that was changed, removed or inserted.
+// It returns the number of lines checked, or an error naming the exact line where the chain breaks: the line that
+// was changed, the line that does not follow the one before it (and the missing sequence numbers when lines were
+// removed). The chain alone cannot catch someone who rewrites the store and recomputes every later hash; keep
+// AuditHead somewhere outside the store to catch that too.
 func (e *Engine) VerifyAudit() (int64, error) {
 	rows, err := e.db.Query("SELECT seq, tenant_id, actor, action, target, detail, created_at, prev_hash, hash FROM audit ORDER BY seq")
 	if err != nil {
@@ -178,7 +192,7 @@ func (e *Engine) VerifyAudit() (int64, error) {
 	}
 	defer rows.Close()
 	prev := strings.Repeat("0", 64)
-	var n int64
+	var n, last int64
 	for rows.Next() {
 		var seq, at int64
 		var tenant, actor, action, target, detail, ph, h string
@@ -186,13 +200,201 @@ func (e *Engine) VerifyAudit() (int64, error) {
 			return n, err
 		}
 		if ph != prev {
-			return n, fmt.Errorf("audit line %d does not follow the line before it (a line was removed or inserted)", seq)
+			if seq != last+1 {
+				return n, fmt.Errorf("audit line %d does not follow line %d: %s removed", seq, last, missing(last+1, seq-1))
+			}
+			return n, fmt.Errorf("audit line %d does not follow line %d (a line was removed, inserted or moved)", seq, last)
 		}
 		if auditHash(ph, tenant, actor, action, target, detail, at) != h {
 			return n, fmt.Errorf("audit line %d was changed after it was written", seq)
 		}
-		prev = h
+		prev, last = h, seq
 		n++
 	}
 	return n, rows.Err()
+}
+
+func missing(from, to int64) string {
+	if from == to {
+		return fmt.Sprintf("line %d was", from)
+	}
+	return fmt.Sprintf("lines %d to %d were", from, to)
+}
+
+// AuditHead returns the newest audit line's sequence number and hash ("", 0 for an empty log). Recording it outside
+// the store (a signed report, a ticket, another machine) lets a later check prove nothing before it was rewritten.
+func (e *Engine) AuditHead() (int64, string, error) {
+	var seq int64
+	var h string
+	err := e.db.QueryRow("SELECT seq, hash FROM audit ORDER BY seq DESC LIMIT 1").Scan(&seq, &h)
+	if err == sql.ErrNoRows {
+		return 0, "", nil
+	}
+	return seq, h, err
+}
+
+// CheckAuditHead verifies the whole chain and that line seq still has the recorded hash.
+func (e *Engine) CheckAuditHead(seq int64, hash string) error {
+	if _, err := e.VerifyAudit(); err != nil {
+		return err
+	}
+	var h string
+	err := e.db.QueryRow("SELECT hash FROM audit WHERE seq=?", seq).Scan(&h)
+	if err == sql.ErrNoRows {
+		return fmt.Errorf("audit line %d is gone (the log was cut or rewritten)", seq)
+	}
+	if err != nil {
+		return err
+	}
+	if h != hash {
+		return fmt.Errorf("audit line %d no longer has the recorded hash (the log was rewritten)", seq)
+	}
+	return nil
+}
+
+// PruneEvents deletes events older than olderThan. An event that still has a pending webhook delivery is kept, and
+// the finished delivery rows of deleted events go with them. Audit lines are never pruned.
+func (e *Engine) PruneEvents(olderThan time.Duration) (int64, error) {
+	if olderThan < time.Hour {
+		return 0, errors.New("prune: keep at least one hour of events")
+	}
+	cut := e.now() - int64(olderThan/time.Second)
+	var n int64
+	err := e.tx(func(tx *sql.Tx) error {
+		res, err := tx.Exec(`DELETE FROM events WHERE created_at < ? AND NOT EXISTS (
+			SELECT 1 FROM deliveries d WHERE d.event_seq = events.seq AND d.state = 'pending')`, cut)
+		if err != nil {
+			return err
+		}
+		if n, err = res.RowsAffected(); err != nil {
+			return err
+		}
+		_, err = tx.Exec("DELETE FROM deliveries WHERE state <> 'pending' AND event_seq NOT IN (SELECT seq FROM events)")
+		return err
+	})
+	return n, err
+}
+
+// ErrStreamDone is returned when a stream reached StreamMax; the client reconnects with the last seq it saw.
+var ErrStreamDone = errors.New("event stream reached its maximum duration")
+
+// Stream sends a tenant's events after seq to send, oldest first: first the backlog, then each new event as it is
+// committed. It pings every StreamPing while idle (ping may be nil) and returns ErrStreamDone after StreamMax, or
+// ctx's error when ctx ends, or the first error from send or ping. It takes Changed() before every read, so an
+// event committed between a read and the wait is never missed.
+func (e *Engine) Stream(ctx context.Context, tenant string, after int64, send func(Event) error, ping func() error) error {
+	if tenant == "" {
+		return errors.New("stream: tenant is empty")
+	}
+	if send == nil {
+		return errors.New("stream: send is nil")
+	}
+	if after < 0 {
+		after = 0
+	}
+	limit := time.NewTimer(e.StreamMax)
+	defer limit.Stop()
+	tick := time.NewTicker(e.StreamPing)
+	defer tick.Stop()
+	for {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		changed := e.Changed()
+		evs, err := e.Events(tenant, after, StreamBatch)
+		if err != nil {
+			return err
+		}
+		if e.streamHook != nil {
+			e.streamHook()
+		}
+		for _, ev := range evs {
+			if err := send(ev); err != nil {
+				return err
+			}
+			after = ev.Seq
+		}
+		if len(evs) == StreamBatch {
+			continue // more backlog waiting: read again before waiting
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-limit.C:
+			return ErrStreamDone
+		case <-changed:
+		case <-tick.C:
+			if ping != nil {
+				if err := ping(); err != nil {
+					return err
+				}
+			}
+		}
+	}
+}
+
+// LastEventSeq is the newest event's sequence number across all tenants (0 when there are none).
+func (e *Engine) LastEventSeq() (int64, error) {
+	var seq int64
+	err := e.db.QueryRow("SELECT COALESCE(MAX(seq), 0) FROM events").Scan(&seq)
+	return seq, err
+}
+
+// Publisher receives one committed event for a tenant (the live dashboard hub implements it).
+type Publisher func(tenant, typ string, data map[string]any) error
+
+// Bridge hands every event committed after seq `from` to publish, in seq order across tenants, until ctx ends. It
+// reads only committed rows, so a rolled-back change is never published. It returns the last seq it published, and
+// nil when ctx ends; an error from publish (an unknown type or oversize data is a programming error) stops it.
+func (e *Engine) Bridge(ctx context.Context, from int64, publish Publisher) (int64, error) {
+	if publish == nil {
+		return from, errors.New("bridge: publish is nil")
+	}
+	last := from
+	for {
+		if ctx.Err() != nil {
+			return last, nil
+		}
+		changed := e.Changed()
+		rows, err := e.db.Query("SELECT seq, tenant_id, type, data FROM events WHERE seq>? ORDER BY seq LIMIT ?", last, StreamBatch)
+		if err != nil {
+			return last, err
+		}
+		type item struct {
+			seq         int64
+			tenant, typ string
+			data        map[string]any
+		}
+		var batch []item
+		for rows.Next() {
+			var it item
+			var raw string
+			if err := rows.Scan(&it.seq, &it.tenant, &it.typ, &raw); err != nil {
+				rows.Close()
+				return last, err
+			}
+			if err := json.Unmarshal([]byte(raw), &it.data); err != nil {
+				rows.Close()
+				return last, fmt.Errorf("event %d: data is not a JSON object: %w", it.seq, err)
+			}
+			batch = append(batch, it)
+		}
+		if err := rows.Close(); err != nil {
+			return last, err
+		}
+		for _, it := range batch {
+			if err := publish(it.tenant, it.typ, it.data); err != nil {
+				return last, fmt.Errorf("publish event %d (%s): %w", it.seq, it.typ, err)
+			}
+			last = it.seq
+		}
+		if len(batch) == StreamBatch {
+			continue
+		}
+		select {
+		case <-ctx.Done():
+			return last, nil
+		case <-changed:
+		}
+	}
 }

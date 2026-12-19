@@ -30,7 +30,23 @@ const (
 	Gap            = "gap" // the subscriber missed events: reload what it shows
 )
 
-var known = map[string]bool{ReportReceived: true, MemberChanged: true, KeyRotated: true, Gap: true}
+// PlaneTypes are the orchestration plane's event types (runs, tasks, approvals, agents, schedules). They reach the
+// dashboard through the plane's event bridge; internal/orchestra's tests keep this list equal to its EventTypes.
+var PlaneTypes = []string{
+	"agent.enrolled", "agent.revoked",
+	"run.created", "run.waiting_approval", "run.succeeded", "run.failed", "run.cancelled",
+	"task.queued", "task.leased", "task.succeeded", "task.failed", "task.retry",
+	"approval.requested", "approval.decided", "approval.expired",
+	"schedule.fired",
+}
+
+var known = func() map[string]bool {
+	m := map[string]bool{ReportReceived: true, MemberChanged: true, KeyRotated: true, Gap: true}
+	for _, t := range PlaneTypes {
+		m[t] = true
+	}
+	return m
+}()
 
 // Event is one thing that happened. ID grows across the hub, so a reconnecting client resumes after its last one.
 type Event struct {

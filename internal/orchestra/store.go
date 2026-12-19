@@ -86,7 +86,12 @@ type Engine struct {
 	Lease time.Duration
 	// ApprovalTTL is how long an approval waits before the run fails.
 	ApprovalTTL time.Duration
-	wake        waker
+	// StreamPing is how often an idle event stream is pinged; StreamMax is how long one stream may stay open.
+	StreamPing time.Duration
+	StreamMax  time.Duration
+	wake       waker
+	// streamHook runs right after a stream reads the store (tests commit a change there, before the wait).
+	streamHook func()
 }
 
 // Open creates or opens the store at path, applying pending migrations in order. A store whose schema version
@@ -101,7 +106,8 @@ func Open(path string) (*Engine, error) {
 		return nil, fmt.Errorf("open %s: %w", path, err)
 	}
 	db.SetMaxOpenConns(8)
-	e := &Engine{db: db, Now: time.Now, Lease: 60 * time.Second, ApprovalTTL: 24 * time.Hour}
+	e := &Engine{db: db, Now: time.Now, Lease: 60 * time.Second, ApprovalTTL: 24 * time.Hour,
+		StreamPing: 15 * time.Second, StreamMax: 10 * time.Minute}
 	if err := e.migrate(); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("open store %s: %w", path, err)
