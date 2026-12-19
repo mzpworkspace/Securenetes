@@ -335,7 +335,7 @@ steps and ticks the ones it can see done.
 | Command | What it does |
 |---|---|
 | `securenetes api serve` | control plane: GitHub App webhooks, install binding, reports |
-| `securenetes billing keygen\|serve\|tenant-create\|record-payment\|revoke\|license` | the key server and website ([deploy](deploy/billing/README.md)) |
+| `securenetes billing keygen\|serve\|tenant-create\|record-payment\|revoke\|license` | the key server and website (Ideolect runs the hosted one; its runbook is in the internal ops repository) |
 
 Global flags: `--license TOKEN|FILE`, `--lock FILE`.
 
@@ -402,7 +402,7 @@ flowchart LR
 | Knowledge index (SQLite FTS5, Hinglish words), answers fixes first | `knowledge build`, `ask "..."` |
 | PR report + one PR comment, GitHub Action | `report`, `comment`, [`action/`](action/) |
 | Control plane (GitHub App webhooks, install binding, tenant isolation) | `api serve` |
-| Billing: UPI direct, Razorpay, Stripe, PayPal (USD); signed Ed25519 licences; [VPS deploy](deploy/billing/README.md) | `billing ...` |
+| Billing: UPI direct, Razorpay, Stripe, PayPal (USD); signed Ed25519 licences | `billing ...` |
 | GST tax invoice for every payment (SAC 997331, 18% included in the price; CGST+SGST in the seller's state, IGST across states, export zero-rated under LUT), gapless numbers per financial year, credit note on refund; the buyer adds GSTIN/state on `/app` → Invoices and opens each invoice there (print to PDF); monthly CSV for GSTR-1 | `billing invoices --month YYYY-MM` |
 
 </details>
@@ -491,7 +491,7 @@ page runs only its own scripts.
 | `SN_SIGNING_KEY`, `SN_SIGNING_KID`, `SN_ADMIN_TOKEN`, `SN_DB` | `billing` | licence signing key (from `billing keygen`), admin token (32+), database |
 | `SN_SMTP_ADDR` (host:587), `SN_SMTP_FROM`, `SN_SMTP_USER` + `SN_SMTP_PASS` | `billing` | sends sign-in codes by email (STARTTLS required, never plain); without it sign-in by email says it is off |
 | `SN_PUBLIC_URL`, `SN_UPI_VPA`, `SN_UPI_NAME`, `SN_ENABLE_TEST_PLAN` | `billing` | return URL for Stripe/PayPal; direct UPI to your UPI ID; hidden ₹1/$1 test plan |
-| `RAZORPAY_*`, `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET`, `PAYPAL_CLIENT_ID` + `PAYPAL_CLIENT_SECRET` + `PAYPAL_WEBHOOK_ID` (+ `PAYPAL_LIVE=1`) | `billing` | each payment provider is on only when its keys are set; see [deploy/billing](deploy/billing/README.md) |
+| `RAZORPAY_*`, `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET`, `PAYPAL_CLIENT_ID` + `PAYPAL_CLIENT_SECRET` + `PAYPAL_WEBHOOK_ID` (+ `PAYPAL_LIVE=1`) | `billing` | each payment provider is on only when its keys are set |
 | `SN_GST_GSTIN`, `SN_GST_NAME`, `SN_GST_ADDRESS` (+ `SN_GST_LEGAL`, `SN_GST_PHONE`, `SN_GST_EMAIL`, `SN_GST_PREFIX` default `SN`, `SN_GST_LUT`) | `billing` | the seller on every GST invoice; with no GSTIN no invoice is issued; a bad GSTIN stops the server |
 | `GITHUB_WEBHOOK_SECRET`, `SN_STATE_SECRET`, `SN_ADMIN_TOKEN`, `GITHUB_APP_SLUG`, `SN_API_DB` | `api serve` | GitHub App control plane (secrets 32+ chars) |
 | `SECURENETES_CATALOG` | `intel` | extra catalog folders (new tools/techniques with no code change) |

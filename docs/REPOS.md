@@ -13,7 +13,7 @@ core as a Go module.
 | `Ideolect/securenetes-guard` | public (an ADR decides before code lands) | Apache-2.0 | Browser guard that keeps sensitive data out of AI tools; recognisers run locally | The plane's policy and `/v1` API |
 | `Ideolect/.github` | public | Apache-2.0 | Organisation profile and default security, contributing, conduct and support files, issue forms, PR template | GitHub applies it to every repository that has none of its own |
 | `Ideolect/Securenetes-Enterprise` | internal | proprietary | The commercial edition | Imports the core's public Go packages (ADR 0003); builds `securenetes-enterprise` |
-| `Ideolect/Securenetes-ops` | internal | internal | Deploy configuration and runbooks for the hosted service (incl. the `mcp.storive.in` runbook, moved from core `deploy/mcp`); CI runs gitleaks | Installs releases by checksum; no product code, no secrets |
+| `Ideolect/Securenetes-ops` | internal | internal | Deploy configuration and runbooks for the hosted service (the `mcp.storive.in` and billing-server runbooks, signing-key ceremony and repository controls, moved from core `deploy/` and `docs/OPERATIONS.md`); CI runs gitleaks | Installs releases by checksum; no product code, no secrets |
 | `Ideolect/Ideolect-Starategy` | internal | internal | Plans, business decisions, handoff packs, team lanes | Nothing: people read it |
 
 Still to make when N3 needs it: a private holdout set of answer keys, so scores cannot be tuned to the test.
