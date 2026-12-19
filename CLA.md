@@ -8,21 +8,23 @@ form the owner sends you).
 owner of Securenetes. "Contribution" means any code, rule, documentation or
 other material you submit to the Securenetes repository.
 
-1. **Same licence in as out.** Your Contribution is licensed to everyone under
-   the GNU Affero General Public License v3.0 (LICENSE), the same licence as
-   Securenetes. Securenetes is non-profit and free for everyone; nobody gets
-   your Contribution under a closed licence.
-2. **Patents.** You give every user of Securenetes the patent licence in
-   Section 11 of the GNU AGPL v3.0 for your Contribution.
-3. **Your right to give it.** You confirm the Contribution is your own work,
+1. **Licence to everyone.** Your Contribution is licensed to everyone under
+   the Apache License, Version 2.0 (LICENSE), the same licence as Securenetes.
+2. **Licence to the Owner.** You also grant the Owner a perpetual, worldwide,
+   non-exclusive, royalty-free, irrevocable licence to use, change, sublicense
+   and distribute your Contribution, including in Securenetes Enterprise, the
+   Owner's commercial edition. You keep the copyright in your Contribution.
+3. **Patents.** You give every user of Securenetes, and the Owner, the patent
+   licence in Section 3 of the Apache License 2.0 for your Contribution.
+4. **Your right to give it.** You confirm the Contribution is your own work,
    or you have the right to submit it, and that it does not include anyone
    else's code or secrets without permission. If your employer has rights in
    your work, you confirm they have allowed this Contribution.
-4. **No payment, no obligation.** You receive no payment for a Contribution
+5. **No payment, no obligation.** You receive no payment for a Contribution
    unless agreed in writing. The Owner does not have to use or merge it.
-5. **Credit.** The Owner may credit you by name or handle in release notes,
+6. **Credit.** The Owner may credit you by name or handle in release notes,
    unless you ask not to be named.
-6. **No warranty.** Contributions are given "as is", without warranty.
+7. **No warranty.** Contributions are given "as is", without warranty.
 
 ---
 

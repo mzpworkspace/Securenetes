@@ -152,8 +152,8 @@ func TestOpenReleasePagesShowNoPlansOrPrices(t *testing.T) {
 			}
 		}
 	}
-	if !strings.Contains(home, "GNU AGPL v3.0") || !strings.Contains(pay, "GNU AGPL v3.0") {
-		t.Fatal("the free pages must say it is non-profit, under the GNU AGPL v3.0")
+	if !strings.Contains(home, "Apache License 2.0") || !strings.Contains(pay, "Apache License 2.0") {
+		t.Fatal("the free pages must say it is open source, under the Apache License 2.0")
 	}
 	if !strings.Contains(home, "Free for everyone") || !strings.Contains(pay, "Sign in with email") ||
 		!strings.Contains(pay, "/app/login/email") {

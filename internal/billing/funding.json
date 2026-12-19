@@ -7,7 +7,7 @@
     "name": "Mahammadali Palsaniya",
     "email": "mhdali@storive.in",
     "phone": "",
-    "description": "Independent developer and security practitioner from Gujarat, India, and founder of Ideolect, a non-profit GitHub organisation for public software. Builds and maintains Securenetes.",
+    "description": "Independent developer and security practitioner from Gujarat, India, and founder of Ideolect, a GitHub organisation for open-source software. Builds and maintains Securenetes.",
     "webpageUrl": {
       "url": "https://securenetes.storive.in",
       "wellKnown": ""
@@ -26,7 +26,7 @@
         "url": "https://github.com/Ideolect/Securenetes",
         "wellKnown": "https://github.com/Ideolect/Securenetes/blob/main/.well-known/funding-manifest-urls"
       },
-      "licenses": ["spdx:AGPL-3.0-only"],
+      "licenses": ["spdx:Apache-2.0"],
       "tags": ["security", "kubernetes", "devsecops", "cloud-security", "infrastructure", "golang", "self-healing"]
     }
   ],

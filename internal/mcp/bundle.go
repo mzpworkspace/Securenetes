@@ -89,7 +89,7 @@ func Manifest(goos, version string) (map[string]any, error) {
 			"mcp_config": map[string]any{"command": "${__dirname}/" + exe, "args": []string{"mcp"}}},
 		"tools":         tools,
 		"keywords":      []string{"security", "kubernetes", "ci-cd", "aws", "linux", "mirror", "heal"},
-		"license":       "AGPL-3.0-only",
+		"license":       "Apache-2.0",
 		"compatibility": map[string]any{"platforms": []string{plat}},
 	}, nil
 }

@@ -7,8 +7,8 @@
 
 <br>
 
-[![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0--only-5fd0b4?style=for-the-badge&labelColor=07090a)](LICENSE)
-[![Non-profit · free for everyone](https://img.shields.io/badge/non--profit-free_for_everyone-5fd0b4?style=for-the-badge&labelColor=07090a)](#-free-for-everyone)
+[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-5fd0b4?style=for-the-badge&labelColor=07090a)](LICENSE)
+[![Open-source core · free](https://img.shields.io/badge/open--source_core-free-5fd0b4?style=for-the-badge&labelColor=07090a)](#-free-for-everyone)
 [![Go 1.27](https://img.shields.io/badge/go-1.27-00ADD8?style=for-the-badge&logo=go&logoColor=white&labelColor=07090a)](go.mod)
 [![One binary](https://img.shields.io/badge/one_static_binary-24_MB_image-eef2f0?style=for-the-badge&labelColor=07090a)](#-install-and-run)
 
@@ -72,7 +72,7 @@ traffic asks first.
 ## 💚 Free for everyone
 
 > [!NOTE]
-> **Non-profit and free for everyone, under the GNU AGPL-3.0:** every feature, no limits, nothing to pay
+> **The open-source core is free, under the Apache License 2.0:** every feature in this repository, no limits, nothing to pay
 > (`plans.OpenAccess` in `internal/plans`). The plan, payment and invoice parts below are kept in the code, unsold, for later. The AI
 > hunters run on the AI you connect with `securenetes ai connect`.
 
@@ -546,10 +546,11 @@ cd web && npm run build
 
 ## 📜 Licence
 
-Securenetes is **non-profit and free for everyone**, under the **GNU Affero General Public License v3.0**
-(`AGPL-3.0-only`). See [LICENSE](LICENSE) and [NOTICE](NOTICE). Anyone may use, study, change and share it. If you
-run a changed Securenetes as a network service, the AGPL asks you to offer its users the source of your changes,
-so every improvement stays free for everyone. Contributions come in under the same licence ([CLA](CLA.md)).
+Securenetes is open source under the **Apache License, Version 2.0** (`Apache-2.0`). See [LICENSE](LICENSE) and
+[NOTICE](NOTICE). Anyone may use, study, change and share it, including in their own products. Releases before the
+change (v0.1.0, v0.1.1) were published under the GNU AGPL v3.0 and stay available under it. Securenetes Enterprise,
+the commercial edition built on this core, is a separate product under its own licence. Contributions come in under
+Apache-2.0, with a licence to the owner for the commercial edition ([CLA](CLA.md)).
 
 Use Securenetes only on systems you own or are allowed to test.
 

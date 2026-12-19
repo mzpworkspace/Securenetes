@@ -1,7 +1,13 @@
 Securenetes
-Copyright 2026 The Securenetes Authors
+Copyright 2026 Mahammadali Palsaniya (Ideolect) and the Securenetes contributors
 
-This product is free and non-profit, licensed under the GNU Affero General Public License v3.0 (see LICENSE).
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Versions released before the change to the Apache License 2.0 (v0.1.0 and v0.1.1) were released under the GNU
+Affero General Public License v3.0 and remain available under that licence.
+
+Securenetes Enterprise, the commercial edition, is a separate product under its own licence; it is not part of
+this repository.
 
 "Kubernetes" is a registered trademark of The Linux Foundation. Securenetes is not affiliated with or
 endorsed by The Linux Foundation or the CNCF.
