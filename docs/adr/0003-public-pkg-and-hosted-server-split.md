@@ -1,6 +1,6 @@
 # 0003: Public `pkg/` surface, and the hosted server leaves the open core
 
-- Status: Proposed
+- Status: Accepted (2026-12-20)
 - Decider: the founder
 
 ## Context

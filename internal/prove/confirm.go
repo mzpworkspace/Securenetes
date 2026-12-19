@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/agent"
+	"github.com/mzpworkspace/securenetes/pkg/agent"
 )
 
 // Independent confirm (N1): a model's claim becomes a proof only when Securenetes re-runs its reproduce command

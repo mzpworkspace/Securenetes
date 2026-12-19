@@ -17,8 +17,8 @@ import (
 	"github.com/mzpworkspace/securenetes/internal/aikey"
 	"github.com/mzpworkspace/securenetes/internal/exploited"
 	"github.com/mzpworkspace/securenetes/internal/heal"
-	"github.com/mzpworkspace/securenetes/internal/license"
 	"github.com/mzpworkspace/securenetes/internal/rules"
+	"github.com/mzpworkspace/securenetes/pkg/license"
 )
 
 var version = "dev"
@@ -71,7 +71,6 @@ usage: securenetes [--license TOKEN|FILE] [--lock FILE] COMMAND ...
   mcp [--http 127.0.0.1:PORT]           serve the tools to AI agents (Model Context Protocol, stdio or HTTP;
                                         --hosted: the public door, knowledge tools only)
   api      serve                        control plane: GitHub App webhooks, install binding, reports
-  billing  keygen|serve|tenant-create|record-payment|revoke|license   vendor side (your server)
   version`
 
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
@@ -208,7 +207,8 @@ func runWith(args []string, stdout, stderr io.Writer, entitle func(lic string) l
 	case "kev":
 		code, err = cmdKEV(c, rest)
 	case "billing":
-		code, err = cmdBilling(c, rest)
+		code, err = 0, refuse("run the hosted server with the Enterprise edition: `securenetes-enterprise serve` "+
+			"(it moved out of the open core, ADR 0003).", "`securenetes billing` is not part of the open core")
 	case "certify":
 		code, err = cmdCertify(c, rest)
 	case "certificate":

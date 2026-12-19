@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/license"
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/license"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // Named is a model that can say which service and model answer.

@@ -11,7 +11,7 @@ import (
 	"testing"
 
 	"github.com/mzpworkspace/securenetes/internal/guard"
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 func openRelease(t *testing.T) {

@@ -65,7 +65,7 @@ Do not ask him to repeat these points.
   it in an AWS API twin (LocalStack 4.14.0, no network), runs the real heal script (AWS CLI), reads it back with the same
   collector, integrity gate. Config-level proof; live account NOT RUN yet. Not yet: GCP, Azure, AD, Windows hosts.
 - `normal|deep|ultra PATH` (`on --mode`, 15m/1h/6h): mirror-only scanners, crawl rounds, canary proof, WAF heal re-attacked.
-- AI hunters (`hunt`, `on`; `internal/agent`, Securenetes AI) and outside agents (Pentest-Swarm, `scanners/agent.go`):
+- AI hunters (`hunt`, `on`; `pkg/agent`, Securenetes AI) and outside agents (Pentest-Swarm, `scanners/agent.go`):
   mirror only, model-only egress; a claim counts only if the canary shows; heal, re-attack, model-free replay. Live NOT RUN.
 - `verify`/`respond --twin-context sn-mirror`: a real API server (`tools/mirror-plane.sh`, Pod Security "restricted",
   Tetragon/KubeArmor CRDs) judges every fix and runtime policy; `respond` also quarantines, WAFs and plans respawns.
@@ -90,16 +90,16 @@ Do not ask him to repeat these points.
 - Starter ₹4,999 / Pro ₹10,999 / Enterprise ₹29,999 per month; yearly is always 20% off 12 months. A plan keeps
   Securenetes on guard inside the company while it pays: lock, gate (pehra), live defence and fight-back for
   availability, integrity, consistency, AI hunters, certificate. Plans differ only in limits (`plans/plans.go`); never
-  name or compare other companies. Prices include 18% GST: each payment a GST invoice, a refund a credit note (`billing/invoice.go`).
-- Comeback offer (`billing/offer.go`): a company that left unpaid and came back gets 50% off its first month
+  name or compare other companies. Prices include 18% GST: each payment a GST invoice, a refund a credit note (Enterprise `internal/server/invoice.go`).
+- Comeback offer (Enterprise `internal/server/offer.go`): a company that left unpaid and came back gets 50% off its first month
   (₹2,499 / ₹5,499 / ₹14,999) for 48 hours, never an existing customer. Paid-plan gift: **Mirror Proof Certificate**
   (`certify`: every heal proven on the mirror, signed SNC1, public `/c/<id>`, `certificate verify`; tests ran company-side).
-- Prepaid company key (`internal/billing/keys.go`): anyone gets a Free `snk_` key on /pay (one per email); paying adds
+- Prepaid company key (Enterprise `internal/server/keys.go`): anyone gets a Free `snk_` key on /pay (one per email); paying adds
   exactly the days bought (30 / 365) to the same key, renewing stacks, a plan change carries the paid time at the new
   price; after the days + grace it fails closed to Free. `license login` keeps it; CI: SECURENETES_API_KEY. Team dashboard
-  `/app` (`billing/team.go`, `internal/dash`) fed by `report --push` (findings + graph only); seats/history by plan. Launch
+  `/app` (Enterprise `internal/server/team.go`, core `pkg/dash`) fed by `report --push` (findings + graph only); seats/history by plan. Launch
   (`SN_LAUNCH_UNTIL`): every sign-up in the window gets Pro free for 30 days, no card, $5 AI, no grace, then Free.
-- Sharing (`billing referral`): when a shared company joins the sharer gets +50% capacity for its period, when it buys
+- Sharing (`securenetes-enterprise referral`): when a shared company joins the sharer gets +50% capacity for its period, when it buys
   any plan +15 days (once each); a self sign-up joins at its first payment; the shared gets nothing. (While
   OpenAccess is on, nothing is sold, so there is nothing to share yet.)
 
@@ -111,9 +111,11 @@ Do not ask him to repeat these points.
   sidecars, eBPF, the guard, ML, SIEM content), chosen from ADR 0005's table, never by habit (not Python just because an
   AI writes it easily); each new language lands with its own CI gate. The old Python engine stays deleted (ported at
   parity: 3,719 findings, golden files). Every domain is a pack
-  (`internal/pack`); gate, control-plane API, billing and the Action's PR comment are the same binary.
+  (`internal/pack`); gate, control-plane API and the Action's PR comment are the same binary. The hosted server (key server, website,
+  payments, GST invoices, team dashboard, AI gateway) is the Enterprise edition's (`securenetes-enterprise`, ADR 0003);
+  the core is its client and must never import it. `pkg/` is the public surface it builds on.
 - Reply to the founder in Hinglish (short in chat, never short in the work). Product depth comes before the trademark. Auto-fix only when safe (e.g. same-major dependency bumps); destructive actions need approval.
-- Run `gofmt -l cmd internal` (must be empty), `go vet ./...` and `go test ./...` before every push; CI must be
+- Run `gofmt -l cmd internal pkg` (must be empty), `go vet ./...` and `go test ./...` before every push; CI must be
   green. Real mirror: `tools/mirror-plane.sh start` then `SN_MIRROR_CONTEXT=sn-mirror SN_DOCKER_MIRROR=1 go test ./...`.
 
 ## Decisions and repositories

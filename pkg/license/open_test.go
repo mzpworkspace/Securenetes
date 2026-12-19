@@ -3,7 +3,7 @@ package license
 import (
 	"testing"
 
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // In the free release, Free has every feature and no limits; Limited (the MCP group's) never changes.

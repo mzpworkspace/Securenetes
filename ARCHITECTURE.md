@@ -16,8 +16,8 @@ fit run: scan -> heal (a copy) -> defend -> mirror (test attack and heal on a du
  │ mirror  ─▶ API-server twin + Docker attack/heal    lock ─▶ never again   │
  │ apply   ─▶ real files only after the mirror passed                       │
  └──────────────────────────────────────────────────────────────────────────┘
-   same binary: gate (admission) · api (GitHub App) · billing (licences) · comment (Action)
-   dashboard: /app on the billing server (internal/billing/app, embedded)
+   same binary: gate (admission) · api (GitHub App) · comment (Action)
+   hosted server (licences, website, /app dashboard): Enterprise edition, built on pkg/ (ADR 0003)
 
  securenetes mcp                               (the MCP group, beside the core)
  ┌──────────────────────────────────────────────────────────────────────────┐
@@ -44,8 +44,8 @@ MCP group, or the MCP group imports any of them. `cmd/securenetes/mcpcmd.go` is 
 2. **A pack is a plug**: `Match` (does it fit, from the files), `Scan`, `Heal` (copy + re-scan + `Apply`).
    Adding a domain = adding a pack; the plugin picks it up with no other change.
 3. **Contracts**: `schemas/` holds the shapes every part reads and writes (ScanResult v1; a Go test checks it).
-4. **Licences** are verified offline (Ed25519). The billing server signs them; `PublicKeys` in
-   `internal/license` lists the keys a build trusts (never read from the environment).
+4. **Licences** are verified offline (Ed25519). The key server (Enterprise edition) signs them; `PublicKeys` in
+   `pkg/license` lists the keys a build trusts (never read from the environment).
 5. **Honesty**: a domain that needs a collector says which one and shows its heal plan. Never shown as covered.
 6. **Mirror first**: nothing touches real files until the heal passed the mirror; the mirror refuses any
    context with "prod".
@@ -56,11 +56,11 @@ MCP group, or the MCP group imports any of them. `cmd/securenetes/mcpcmd.go` is 
 |---|---|
 | Plugin (Go binary), every command | `cmd/securenetes/` |
 | Packs, rules, graph, intel, heal, mirror, prove, respond, gate, report, knowledge, visualize | `internal/` |
-| Licences, plans, billing server, control plane API | `internal/license`, `internal/plans`, `internal/billing`, `internal/api` |
+| Licences, certificates, plans, control plane API | `pkg/license`, `pkg/plans`, `internal/api` (the key server is in the Enterprise edition) |
 | CI integration | `action/` (builds the binary, `securenetes report` + `securenetes comment`) |
 | MCP group: server for AI agents, and how each agent adds it | `internal/mcp/`, `mcp/`, `.claude-plugin/marketplace.json`, `gemini-extension.json` |
 | Real mirror control plane | `tools/mirror-plane.sh` (etcd + kube-apiserver); CRDs embedded in the binary |
-| Team dashboard (embedded pages, served at `/app` by the billing server) | `internal/billing/app/`, `internal/dash/` |
+| What the team dashboard receives (`report --push`) | `pkg/dash/` (the dashboard itself is in the Enterprise edition) |
 | Open-source scanners (`sweep`, `on --mode`): catalog, time-budgeted runner, parsers | `internal/scanners/` (catalog in `internal/scanners/catalog/*.yaml`) |
 | Contracts | `schemas/` |
 

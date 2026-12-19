@@ -11,9 +11,9 @@ import (
 	"testing"
 
 	"github.com/mzpworkspace/securenetes/internal/exploited/exploitedtest"
-	"github.com/mzpworkspace/securenetes/internal/plans"
 	"github.com/mzpworkspace/securenetes/internal/rules"
 	"github.com/mzpworkspace/securenetes/internal/scanners"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // TestMain keeps every test of this package off this machine's own copy of CISA KEV and FIRST EPSS (and off the

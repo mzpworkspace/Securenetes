@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 const (
@@ -23,7 +23,7 @@ const (
 	maxToken  = 8192
 )
 
-// PublicKeys may sign licences: key id -> base64 raw Ed25519 public key (from `securenetes billing keygen`).
+// PublicKeys may sign licences: key id -> base64 raw Ed25519 public key (from `securenetes-enterprise keygen`).
 // Deliberately not read from the environment (anyone could add their own key).
 var PublicKeys = map[string]string{
 	// The billing server at securenetes.storive.in (also served at /v1/certificates/public-key).
@@ -32,7 +32,7 @@ var PublicKeys = map[string]string{
 
 // BuildKID and BuildPublicKey add one more trusted key at build time (the release build, not the environment):
 //
-//	go build -ldflags "-X .../internal/license.BuildKID=sn-2026-12 -X .../internal/license.BuildPublicKey=BASE64"
+//	go build -ldflags "-X .../pkg/license.BuildKID=sn-2026-12 -X .../pkg/license.BuildPublicKey=BASE64"
 var BuildKID, BuildPublicKey string
 
 func init() {

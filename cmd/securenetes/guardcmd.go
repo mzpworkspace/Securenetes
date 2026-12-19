@@ -16,7 +16,7 @@ import (
 
 	"github.com/mzpworkspace/securenetes/internal/guard"
 	"github.com/mzpworkspace/securenetes/internal/heal"
-	"github.com/mzpworkspace/securenetes/internal/license"
+	"github.com/mzpworkspace/securenetes/pkg/license"
 )
 
 const guardUsage = "securenetes guard on PATH... [--apply --context CTX] [--image IMAGE] [--json] | securenetes guard status PATH"

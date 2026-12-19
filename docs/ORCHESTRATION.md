@@ -36,7 +36,7 @@ events arrive strictly in order.
   it saw. It takes the change signal before each read, so an event committed between a read and the wait is never
   missed.
 - **Live dashboard:** `Bridge(ctx, from, publish)` hands every committed event, in order, to the dashboard's live hub
-  (`internal/live`, which accepts the plane's types in `live.PlaneTypes`; a test keeps the two lists equal). Events
+  (`pkg/live`, which accepts the plane's types in `live.PlaneTypes`; a test keeps the two lists equal). Events
   go to the hub room of the plane's tenant id; the dashboard shows them once the plane and the dashboard share one
   tenant id (T09).
 - **Retention:** `PruneEvents(30 days)` deletes old events, except one that still has a pending webhook delivery.

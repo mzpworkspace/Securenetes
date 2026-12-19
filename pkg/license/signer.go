@@ -9,7 +9,7 @@ import (
 	"errors"
 	"sort"
 
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // GenerateKeypair returns (private key, public key) as base64 of the raw 32-byte Ed25519 keys.
@@ -31,7 +31,7 @@ type Signer struct {
 func NewSigner(privB64, kid string) (*Signer, error) {
 	seed, err := base64.StdEncoding.DecodeString(privB64)
 	if err != nil || len(seed) != ed25519.SeedSize {
-		return nil, errors.New("signing key must be base64 of a raw 32-byte Ed25519 key (from `securenetes billing keygen`)")
+		return nil, errors.New("signing key must be base64 of a raw 32-byte Ed25519 key (from `securenetes-enterprise keygen`)")
 	}
 	if kid == "" {
 		return nil, errors.New("signing key id is missing")

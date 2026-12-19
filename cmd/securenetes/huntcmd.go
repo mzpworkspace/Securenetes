@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/mzpworkspace/securenetes/internal/agent"
 	"github.com/mzpworkspace/securenetes/internal/host"
 	"github.com/mzpworkspace/securenetes/internal/prove"
+	"github.com/mzpworkspace/securenetes/pkg/agent"
 )
 
 // cmdHunt lets parallel LLM hunters attack the mirror of each host on their own; Securenetes confirms every

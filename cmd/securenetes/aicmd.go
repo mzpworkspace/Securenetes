@@ -6,10 +6,10 @@ import (
 	"os"
 	"strings"
 
-	"github.com/mzpworkspace/securenetes/internal/agent"
 	"github.com/mzpworkspace/securenetes/internal/aikey"
-	"github.com/mzpworkspace/securenetes/internal/license"
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/agent"
+	"github.com/mzpworkspace/securenetes/pkg/license"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 const aiUsage = "securenetes ai status | connect [claude|chatgpt|gemini|deepseek] [--with subscription|key|plan] " +

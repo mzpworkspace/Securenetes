@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/mzpworkspace/securenetes/internal/aikey"
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // A chat subscription (Claude Pro/Max/Team/Enterprise, a ChatGPT plan) is signed in only inside its maker's own

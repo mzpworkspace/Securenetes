@@ -10,8 +10,8 @@ import (
 	"testing"
 
 	"github.com/mzpworkspace/securenetes/internal/k8s"
-	"github.com/mzpworkspace/securenetes/internal/license"
 	"github.com/mzpworkspace/securenetes/internal/rules"
+	"github.com/mzpworkspace/securenetes/pkg/license"
 )
 
 func businessLicence(t *testing.T) string {

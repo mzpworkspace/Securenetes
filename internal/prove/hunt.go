@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/agent"
 	"github.com/mzpworkspace/securenetes/internal/host"
+	"github.com/mzpworkspace/securenetes/pkg/agent"
 )
 
 // HunterImage is the attacker machine for the LLM agent: real attack tools, no internet once it runs
