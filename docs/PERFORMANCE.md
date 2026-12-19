@@ -51,7 +51,7 @@ go run golang.org/x/perf/cmd/benchstat@latest old.txt new.txt
 
 # The regression gate CI enforces (also runnable locally):
 go run golang.org/x/perf/cmd/benchstat@latest old.txt new.txt > compare.txt
-python3 tools/benchgate.py old.txt new.txt tools/zeroalloc.txt compare.txt
+go run ./internal/devtools/benchgate old.txt new.txt tools/zeroalloc.txt compare.txt
 
 # Fuzz one target (30s here; CI runs 30s on PRs and 10m nightly):
 go test ./internal/scanners/ -run '^$' -fuzz '^FuzzParseSARIF$' -fuzztime 30s
@@ -66,7 +66,7 @@ delta when p is small (< 0.05). A wide `±` range means the machine was noisy or
 raise `-count` before believing a small delta. The `geomean` row summarises a package logarithmically, so one
 huge benchmark cannot hide behind many small ones.
 
-The CI gate (`tools/benchgate.py`, in `.github/workflows/benchmarks.yml`) **fails when any benchmark regresses
+The CI gate (`internal/devtools/benchgate`, in `.github/workflows/benchmarks.yml`) **fails when any benchmark regresses
 more than 20% in ns/op with benchstat significance (p < 0.05)**, when a base benchmark disappears, or when a
 benchmark listed in `tools/zeroalloc.txt` allocates at all. The significance clause matters: on shared runners a
 median can swing over 20% on a microsecond benchmark from noise alone (benchstat prints `~` for it), and a gate

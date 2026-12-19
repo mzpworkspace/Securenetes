@@ -39,3 +39,5 @@ Each with the reason it lost.
 |---|---|---|
 | [0001](0001-open-core.md) | Open core: Apache-2.0 public repository, private Enterprise edition | Accepted (2026-12-19) |
 | [0002](0002-storage-postgres.md) | Storage: SQLite on one machine, PostgreSQL for the hosted plane | Proposed |
+| 0003 | Public `pkg/` surface for the Enterprise edition (number reserved; referenced by the Enterprise repository) | Not written yet |
+| [0004](0004-runtime-isolation-proof-primitives.md) | Runtime, isolation, proof and patch-verification primitives | Proposed |
