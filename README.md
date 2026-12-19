@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-  <img alt="Securenetes — Every hole found. Every fix proven. Then locked." src="docs/assets/banner-light.svg" width="100%">
+  <img alt="Securenetes — Every risk proven. Every fix verified. Then enforced." src="docs/assets/banner-light.svg" width="100%">
 </picture>
 
 <br>
@@ -25,45 +25,47 @@
 ---
 
 > [!TIP]
-> **SOLUTION:** run `securenetes on <folder>`. It works out what you run, switches on the packs that fit, finds every
-> hole, heals a copy, proves the heal on a mirror, locks it, and tells you the one command to apply it for real.
+> **SOLUTION:** run `securenetes on <folder>`. It reads your configuration, turns on the checks that fit, validates
+> every finding and its fix in an isolated sandbox that never touches production, and gives you one command to apply
+> only what passed.
 
-**One plugin that finds every hole in your infra, proves the fix on a duplicate, heals it and locks it.**
-Every finding leads with its **solution**.
+**Proof-driven security for the whole infrastructure stack.** Scanners report what *might* be wrong. Securenetes
+proves what *is* exploitable, ships the fix together with the evidence that it works, and enforces it so the
+exposure cannot return. Every finding leads with its **solution**.
 
-Attack → defence → heal: map the infra as a graph, find the attack paths, pick the fewest fixes that cut them
-all (choke points), heal a copy, test attack and heal on a mirror (a real Kubernetes API server and real
-Docker containers), apply only what passed, lock it so the hole never comes back, and fight live attacks with
-runtime defences.
+Under the hood: an attack-path graph across your systems, min-cut analysis that finds the fewest changes closing
+every path, validation in short-lived isolated sandboxes (a real Kubernetes API server, hardened containers on
+internal-only networks, removed after each run), Ed25519-signed evidence, and runtime enforcement at the edge and
+in the kernel. Nothing in production changes until you say `--apply`.
 
 <table>
 <tr>
 <td width="25%" valign="top">
 
-### 🔍 Find
-Kubernetes, CI/CD, dependencies, databases, Linux hosts, the network between them, AWS and web apps. Every hole
-with its fix first.
+### 🔍 Discover
+Kubernetes, CI/CD, dependencies, databases, Linux hosts and their network, AWS and web apps. Every exposure with
+its fix first, exploited-in-the-wild CVEs (CISA KEV, EPSS) on top.
 
 </td>
 <td width="25%" valign="top">
 
-### 🪞 Prove
-Attacks only ever hit a **mirror**: a duplicate of your systems. A fix ships only when the attack worked, the
-re-attack failed and the service stayed healthy.
+### 🧪 Prove
+Every finding and every fix is validated in an **isolated sandbox**, never against production. A fix ships only
+when the exposure is confirmed, the fix closes it, and the service stays healthy.
 
 </td>
 <td width="25%" valign="top">
 
-### 🔒 Lock
-The same fix reaches your real systems with `--apply`, and every later change is checked against it, so a fixed
-hole cannot come back.
+### 🔒 Enforce
+Verified fixes reach production only with `--apply`, and every later change is checked against them, so a closed
+exposure stays closed.
 
 </td>
 <td width="25%" valign="top">
 
-### ⚔️ Fight back
-While an attack is happening: edge WAF, kernel enforcement, quarantine, clean respawn. Anything that could cut
-traffic asks first.
+### 🛡️ Defend live
+During an active attack: edge WAF, kernel-level enforcement, quarantine, clean respawn. Anything that could
+interrupt traffic waits for approval.
 
 </td>
 </tr>
@@ -78,8 +80,8 @@ That is enough to change this repository well.
 
 1. **Prove, do not list.** A finding counts only when an attack worked on the mirror; a heal ships only when the
    re-attack fails and the service stays healthy. That proof is the product.
-2. **The mirror sits in the middle.** Attacks only ever hit a duplicate of the company; any context with "prod" is
-   refused. The same proven fix then reaches the real systems, and live defence stays beside them.
+2. **Validation is isolated.** Exploits run only in short-lived, isolated sandboxes (the "mirror" in the code); any
+   context named "prod" is refused. Only the verified fix reaches production, and live defence stays beside it.
 3. **One core, many packs.** The core is the loop; every domain (Kubernetes, hosts, AWS, CI/CD, code, data) is a pack
    that `securenetes auto` switches on. Knowledge grows through YAML packs, not code.
 4. **Adapters, not copies.** Every open tool runs as a pinned container through the catalogue gate (licence
@@ -341,12 +343,11 @@ Global flags: `--license TOKEN|FILE`, `--lock FILE`.
 
 ```mermaid
 flowchart LR
-  A["🗺️ Map"] --> M["🪞 Mirror"]
-  M --> X["⚔️ Attack the mirror"]
-  X --> H["🩹 Heal, proven"]
-  H --> AP["✅ Apply to the real systems"]
-  AP --> L["🔒 Lock"]
-  L --> F["🛡️ Fight back live"]
+  A["🔍 Discover"] --> M["🧪 Validate in an isolated sandbox"]
+  M --> H["🩹 Verified fix + signed evidence"]
+  H --> AP["✅ Apply (only what passed)"]
+  AP --> L["🔒 Enforce"]
+  L --> F["🛡️ Defend live"]
   F -. every new change .-> A
 ```
 
@@ -613,4 +614,4 @@ Built by **Mhdali Palsaniya** at [Ideolect](https://www.storive.in).
 [![X](https://img.shields.io/badge/@mhdali__140-07090a?style=for-the-badge&logo=x&logoColor=white)](https://x.com/mhdali_140)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-07090a?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/mhdali-palsaniya-68233923b)
 
-<div align="center"><br><img src="docs/assets/logo.svg" width="72" alt="Securenetes logo"><br><sub>Every hole found. Every fix proven. Then locked.</sub></div>
+<div align="center"><br><img src="docs/assets/logo.svg" width="72" alt="Securenetes logo"><br><sub>Every risk proven. Every fix verified. Then enforced.</sub></div>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-labelledby="t d">
   <title id="t">Securenetes</title>
-  <desc id="d">Every hole found. Every fix proven. Then locked.</desc>
+  <desc id="d">Every risk proven. Every fix verified. Then enforced.</desc>
   <defs>
     <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="rgba(238,242,240,.07)"/></pattern>
     <radialGradient id="vig" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
@@ -21,12 +21,12 @@
   <rect width="1280" height="420" fill="#07090a"/>
   <rect width="1280" height="420" fill="url(#dots)" mask="url(#m)"/>
   <ellipse cx="640" cy="262" rx="560" ry="120" fill="url(#glow)"/>
-  <text x="640" y="96" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" letter-spacing="5" fill="#8a9691">ATTACK <tspan fill="#5fd0b4">›</tspan> DEFENCE <tspan fill="#5fd0b4">›</tspan> HEAL</text>
+  <text x="640" y="96" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" letter-spacing="5" fill="#8a9691">DISCOVER <tspan fill="#5fd0b4">›</tspan> PROVE <tspan fill="#5fd0b4">›</tspan> REMEDIATE <tspan fill="#5fd0b4">›</tspan> DEFEND</text>
   <use href="#word"/>
   <g mask="url(#rm)" opacity=".55"><use href="#word" transform="translate(0 524) scale(1 -1)"/></g>
   <rect x="80" y="261" width="1120" height="2" fill="url(#hz)"/>
   <rect x="80" y="260" width="1120" height="4" fill="url(#sweep)" opacity=".85">
     <animate attributeName="x" values="-1120;1280" dur="6s" repeatCount="indefinite"/>
   </rect>
-  <text x="640" y="380" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="26" fill="#8a9691">Every hole found. Every fix proven. Then locked.</text>
+  <text x="640" y="380" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="26" fill="#8a9691">Every risk proven. Every fix verified. Then enforced.</text>
 </svg>
