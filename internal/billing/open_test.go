@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // open switches the free release on for one test (tests in this package do not run in parallel).
@@ -70,8 +70,8 @@ func TestOpenReleaseSellsNothingAndOpensEverything(t *testing.T) {
 		t.Fatal("a member's session stays valid in the free release", err)
 	}
 	claim := CertClaim{Version: "dev", Resources: 9, Findings: 108, Healed: 52, Twin: "accepted",
-		Evidence: strings.Repeat("ab", 32), Proofs: []CertProof{{"Deployment/shop/cache", "SN040 Redis without a password",
-			"requirepass from a Secret", "WORKED", "BLOCKED", "PASS"}}}
+		Evidence: strings.Repeat("ab", 32), Proofs: []CertProof{{Target: "Deployment/shop/cache", Hole: "SN040 Redis without a password",
+			Heal: "requirepass from a Secret", AttackBefore: "WORKED", AttackAfter: "BLOCKED", HealthAfter: "PASS"}}}
 	if _, _, err := e.svc.IssueCertificate(e.t.ID, claim); err != nil {
 		t.Fatal("the certificate works in the free release", err)
 	}

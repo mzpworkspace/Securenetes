@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/agent"
+	"github.com/mzpworkspace/securenetes/pkg/agent"
 )
 
 // fakeConfirmBox is an attacker's box with a scripted disk: files the agent planted there, and a run hook for

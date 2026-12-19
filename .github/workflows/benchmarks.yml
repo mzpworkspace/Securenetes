@@ -32,7 +32,7 @@ jobs:
           set -o pipefail
           if [ "${{ github.event_name }}" = "pull_request" ]; then BASE="origin/${{ github.base_ref }}"; else BASE="HEAD^"; fi
           git worktree add "$RUNNER_TEMP/base" "$BASE"
-          PKGS="./internal/scanners/ ./internal/rules/ ./internal/graph/ ./internal/live/"
+          PKGS="./internal/scanners/ ./internal/rules/ ./internal/graph/ ./pkg/live/"
           : > bench-head.txt; : > "$GITHUB_WORKSPACE/bench-base.txt"
           for round in 1 2 3 4 5 6; do
             echo "== round $round: head"
@@ -52,7 +52,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pkg: [scanners, agent, api, billing, host, aws] # packages under internal/ (an artefact name takes no slash)
+        include: # name is the artefact name (no slash), dir the package
+          - {pkg: scanners, dir: internal/scanners}
+          - {pkg: agent, dir: pkg/agent}
+          - {pkg: api, dir: internal/api}
+          - {pkg: billing, dir: internal/billing}
+          - {pkg: host, dir: internal/host}
+          - {pkg: aws, dir: internal/aws}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5   # v7.1.0
@@ -60,7 +66,7 @@ jobs:
           go-version-file: go.mod
       - name: fuzz each target (30s on PRs, 10m nightly)
         env:
-          PKG: ./internal/${{ matrix.pkg }}/
+          PKG: ./${{ matrix.dir }}/
         run: |
           FUZZTIME=30s
           if [ "${{ github.event_name }}" = "schedule" ]; then FUZZTIME=600s; fi
@@ -73,5 +79,5 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
           name: fuzz-crash-${{ matrix.pkg }}
-          path: internal/${{ matrix.pkg }}/testdata/fuzz/
+          path: ${{ matrix.dir }}/testdata/fuzz/
           if-no-files-found: ignore

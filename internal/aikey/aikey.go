@@ -11,7 +11,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/mzpworkspace/securenetes/internal/license"
+	"github.com/mzpworkspace/securenetes/pkg/license"
 )
 
 // Service is one model company a key can be connected for.

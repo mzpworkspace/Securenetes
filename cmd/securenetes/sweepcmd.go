@@ -13,11 +13,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/dash"
 	"github.com/mzpworkspace/securenetes/internal/k8s"
 	"github.com/mzpworkspace/securenetes/internal/prove"
 	"github.com/mzpworkspace/securenetes/internal/rules"
 	"github.com/mzpworkspace/securenetes/internal/scanners"
+	"github.com/mzpworkspace/securenetes/pkg/dash"
 )
 
 // webApp is a company app to rebuild in the mirror for the web scanners.

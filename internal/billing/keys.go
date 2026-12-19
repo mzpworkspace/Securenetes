@@ -2,8 +2,8 @@ package billing
 
 import (
 	"database/sql"
-	"github.com/mzpworkspace/securenetes/internal/assist"
-	"github.com/mzpworkspace/securenetes/internal/live"
+	"github.com/mzpworkspace/securenetes/pkg/assist"
+	"github.com/mzpworkspace/securenetes/pkg/live"
 	"net"
 	"net/http"
 	"regexp"
@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // A company key (snk_...) is made the moment a company signs up, Free or not: it is the company's account. Paying

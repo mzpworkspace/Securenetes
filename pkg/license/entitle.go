@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // ErrNotEntitled is returned when the plan does not include something (exit code 4).

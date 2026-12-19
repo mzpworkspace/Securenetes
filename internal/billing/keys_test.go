@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/license"
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/license"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 func (e env) buy(t *testing.T, tenant, plan, cycle string) Activation {

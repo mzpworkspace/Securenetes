@@ -12,14 +12,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/dash"
 	"github.com/mzpworkspace/securenetes/internal/graph"
 	"github.com/mzpworkspace/securenetes/internal/intel"
 	"github.com/mzpworkspace/securenetes/internal/k8s"
-	"github.com/mzpworkspace/securenetes/internal/license"
-	"github.com/mzpworkspace/securenetes/internal/plans"
 	"github.com/mzpworkspace/securenetes/internal/rules"
 	"github.com/mzpworkspace/securenetes/internal/scanners"
+	"github.com/mzpworkspace/securenetes/pkg/dash"
+	"github.com/mzpworkspace/securenetes/pkg/license"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // The dashboard: `report --push` sends what one check found to the company's dashboard (the billing server, with

@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/mzpworkspace/securenetes/internal/agent"
+	"github.com/mzpworkspace/securenetes/pkg/agent"
 	"net/http"
 	"os"
 	"strconv"
@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/mzpworkspace/securenetes/internal/billing"
-	"github.com/mzpworkspace/securenetes/internal/license"
+	"github.com/mzpworkspace/securenetes/pkg/license"
 )
 
 const billingUsage = `securenetes billing: the vendor-side tool (your server, never a customer's cluster)
@@ -154,8 +154,8 @@ func cmdBilling(c *ctx, args []string) (int, error) {
 		fmt.Fprintf(c.stdout, "SN_SIGNING_KID=%s\nSN_SIGNING_KEY=%s\n\n", kid, priv)
 		fmt.Fprintln(c.stdout, "# 2. Build the binary your customers use with this public key (no code change):")
 		fmt.Fprintf(c.stdout, "go build -ldflags \"-X %s.BuildKID=%s -X %s.BuildPublicKey=%s\" ./cmd/securenetes\n",
-			"github.com/mzpworkspace/securenetes/internal/license", kid, "github.com/mzpworkspace/securenetes/internal/license", pub)
-		fmt.Fprintln(c.stdout, "#    (or paste it into PublicKeys in internal/license/license.go)")
+			"github.com/mzpworkspace/securenetes/pkg/license", kid, "github.com/mzpworkspace/securenetes/pkg/license", pub)
+		fmt.Fprintln(c.stdout, "#    (or paste it into PublicKeys in pkg/license/license.go)")
 		return exitOK, nil
 	}
 	if sub == "pubkey" { // the public half of the server's signing key: safe to share, goes into every customer build
@@ -171,7 +171,7 @@ func cmdBilling(c *ctx, args []string) (int, error) {
 		if err != nil {
 			return 0, refuse("check SN_SIGNING_KEY (from `securenetes billing keygen`).", err.Error())
 		}
-		fmt.Fprintln(c.stdout, "# Public key: safe to share. Put this line in PublicKeys in internal/license/license.go:")
+		fmt.Fprintln(c.stdout, "# Public key: safe to share. Put this line in PublicKeys in pkg/license/license.go:")
 		fmt.Fprintf(c.stdout, "\t%q: %q,\n", kid, signer.PublicKey())
 		if _, trusted := license.PublicKeys[kid]; !trusted {
 			fmt.Fprintln(c.stdout, "# This build does not trust it yet: licences it signs will be refused until it does.")

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/dash"
+	"github.com/mzpworkspace/securenetes/pkg/dash"
 )
 
 func reportJSON(t *testing.T, source string, high int) []byte {

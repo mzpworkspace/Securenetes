@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // Sharing: when a company that another company shared Securenetes with joins, the sharer gets +50% capacity for

@@ -12,14 +12,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/billing"
 	"github.com/mzpworkspace/securenetes/internal/heal"
 	"github.com/mzpworkspace/securenetes/internal/k8s"
-	"github.com/mzpworkspace/securenetes/internal/license"
 	"github.com/mzpworkspace/securenetes/internal/mirror"
 	"github.com/mzpworkspace/securenetes/internal/prove"
 	"github.com/mzpworkspace/securenetes/internal/respond"
 	"github.com/mzpworkspace/securenetes/internal/rules"
+	"github.com/mzpworkspace/securenetes/pkg/license"
 )
 
 // billingEndpoint is the billing server and this company's API key (same settings as `license pull`).
@@ -57,7 +56,7 @@ func cmdCertify(c *ctx, args []string) (int, error) {
 	}
 	found := rules.Scan(docs, nil)
 	fixed, rep := heal.Fix(docs)
-	claim := billing.CertClaim{Version: version, Resources: len(docs), Findings: len(found), Healed: len(rep.Fixed)}
+	claim := license.CertClaim{Version: version, Resources: len(docs), Findings: len(found), Healed: len(rep.Fixed)}
 
 	// the API-server twin judges the healed manifests and the runtime defences
 	if ctxName := twinContext(o.str("twin-context")); ctxName != "" {
@@ -127,7 +126,7 @@ func cmdCertify(c *ctx, args []string) (int, error) {
 			return 0, refuse("fix what the mirror held back (`securenetes prove` shows it), then certify again.",
 				fmt.Sprintf("%s %s is not proven (attack %s -> %s, health %s).", p.Target, p.Hole, p.AttackBefore, p.AttackAfter, p.HealthAfter))
 		}
-		claim.Proofs = append(claim.Proofs, billing.CertProof{Target: p.Target, Hole: p.Hole, Heal: p.Heal,
+		claim.Proofs = append(claim.Proofs, license.CertProof{Target: p.Target, Hole: p.Hole, Heal: p.Heal,
 			AttackBefore: p.AttackBefore, AttackAfter: p.AttackAfter, HealthAfter: p.HealthAfter})
 	}
 	healed, _ := k8s.Marshal(fixed)
@@ -150,7 +149,7 @@ func cmdCertify(c *ctx, args []string) (int, error) {
 	if resp.StatusCode != http.StatusCreated || out.Certificate == "" {
 		return 0, refuse("check the API key and that the plan is active.", fmt.Sprintf("HTTP %d %s", resp.StatusCode, out.Error))
 	}
-	if _, err := license.VerifyDoc(billing.CertPrefix, out.Certificate, nil); err != nil {
+	if _, err := license.VerifyDoc(license.CertPrefix, out.Certificate, nil); err != nil {
 		return 0, refuse("update Securenetes; the server's signing key is newer than this build.", err.Error())
 	}
 	if err := os.WriteFile(o.str("out"), []byte(out.Certificate+"\n"), 0o644); err != nil {
@@ -175,7 +174,7 @@ func cmdCertificate(c *ctx, args []string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	doc, err := license.VerifyDoc(billing.CertPrefix, string(raw), nil)
+	doc, err := license.VerifyDoc(license.CertPrefix, string(raw), nil)
 	if err != nil {
 		fmt.Fprintf(c.stdout, "NOT VALID: %v\n", err)
 		return exitFail, nil

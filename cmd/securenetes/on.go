@@ -10,19 +10,19 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/agent"
 	"github.com/mzpworkspace/securenetes/internal/aws"
 	"github.com/mzpworkspace/securenetes/internal/heal"
 	"github.com/mzpworkspace/securenetes/internal/host"
 	"github.com/mzpworkspace/securenetes/internal/intel"
 	"github.com/mzpworkspace/securenetes/internal/k8s"
-	"github.com/mzpworkspace/securenetes/internal/license"
 	"github.com/mzpworkspace/securenetes/internal/mirror"
 	"github.com/mzpworkspace/securenetes/internal/pack"
-	"github.com/mzpworkspace/securenetes/internal/plans"
 	"github.com/mzpworkspace/securenetes/internal/prove"
 	"github.com/mzpworkspace/securenetes/internal/respond"
 	"github.com/mzpworkspace/securenetes/internal/rules"
+	"github.com/mzpworkspace/securenetes/pkg/agent"
+	"github.com/mzpworkspace/securenetes/pkg/license"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 type stage struct {

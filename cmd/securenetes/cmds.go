@@ -15,7 +15,6 @@ import (
 	"time"
 
 	"github.com/mzpworkspace/securenetes/internal/cicd"
-	"github.com/mzpworkspace/securenetes/internal/dash"
 	"github.com/mzpworkspace/securenetes/internal/deps"
 	"github.com/mzpworkspace/securenetes/internal/gate"
 	"github.com/mzpworkspace/securenetes/internal/graph"
@@ -23,12 +22,13 @@ import (
 	"github.com/mzpworkspace/securenetes/internal/images"
 	"github.com/mzpworkspace/securenetes/internal/k8s"
 	"github.com/mzpworkspace/securenetes/internal/knowledge"
-	"github.com/mzpworkspace/securenetes/internal/license"
 	"github.com/mzpworkspace/securenetes/internal/mirror"
-	"github.com/mzpworkspace/securenetes/internal/plans"
 	"github.com/mzpworkspace/securenetes/internal/report"
 	"github.com/mzpworkspace/securenetes/internal/rules"
 	"github.com/mzpworkspace/securenetes/internal/visualize"
+	"github.com/mzpworkspace/securenetes/pkg/dash"
+	"github.com/mzpworkspace/securenetes/pkg/license"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 var levelChoice = map[string][]string{"fail-on": levels}

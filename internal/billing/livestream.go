@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/live"
+	"github.com/mzpworkspace/securenetes/pkg/live"
 )
 
 // parseLastEventID reads a reconnecting client's Last-Event-ID header: a decimal event id, nothing else.

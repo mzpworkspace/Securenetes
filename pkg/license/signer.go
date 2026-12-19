@@ -9,7 +9,7 @@ import (
 	"errors"
 	"sort"
 
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // GenerateKeypair returns (private key, public key) as base64 of the raw 32-byte Ed25519 keys.

@@ -8,8 +8,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/mzpworkspace/securenetes/internal/agent"
 	"github.com/mzpworkspace/securenetes/internal/host"
+	"github.com/mzpworkspace/securenetes/pkg/agent"
 )
 
 // vulnerableHost is an Ubuntu 24.04 web server with every hole the host rules know.

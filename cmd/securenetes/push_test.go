@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mzpworkspace/securenetes/internal/dash"
-	"github.com/mzpworkspace/securenetes/internal/license"
+	"github.com/mzpworkspace/securenetes/pkg/dash"
+	"github.com/mzpworkspace/securenetes/pkg/license"
 )
 
 // `report --push` sends the check to the company's dashboard (a real billing server here); without a key or with

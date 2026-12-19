@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // The team dashboard's pages are files in this binary; the browser runs only scripts from this origin (no inline

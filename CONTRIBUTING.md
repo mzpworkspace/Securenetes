@@ -17,7 +17,7 @@ Securenetes is open source under the Apache License 2.0 (see [LICENSE](LICENSE))
 - **Run before you push:**
 
   ```bash
-  gofmt -l cmd internal    # must print nothing
+  gofmt -l cmd internal pkg# must print nothing
   go vet ./...
   go test ./...
   ```

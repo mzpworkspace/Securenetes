@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // Securenetes AI: the AI hunters of every customer reach the model through this gateway. The model key stays on

@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/dash"
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/dash"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // MaxBody of a request.

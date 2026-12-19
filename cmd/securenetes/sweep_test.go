@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mzpworkspace/securenetes/internal/dash"
 	"github.com/mzpworkspace/securenetes/internal/rules"
+	"github.com/mzpworkspace/securenetes/pkg/dash"
 )
 
 func TestSweepPlanGrowsWithTheModeAndFindsTheWebApps(t *testing.T) {

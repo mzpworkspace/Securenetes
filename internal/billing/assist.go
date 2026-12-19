@@ -6,8 +6,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/agent"
-	"github.com/mzpworkspace/securenetes/internal/assist"
+	"github.com/mzpworkspace/securenetes/pkg/agent"
+	"github.com/mzpworkspace/securenetes/pkg/assist"
 )
 
 // Questions to the assistant per client address, and for the whole server, per 10 minutes.

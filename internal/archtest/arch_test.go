@@ -213,7 +213,7 @@ func TestErrorDiscipline(t *testing.T) {
 			return rerr
 		}
 		rel = filepath.ToSlash(rel)
-		if !strings.HasPrefix(rel, "internal/") && !strings.HasPrefix(rel, "cmd/") {
+		if !strings.HasPrefix(rel, "internal/") && !strings.HasPrefix(rel, "cmd/") && !strings.HasPrefix(rel, "pkg/") {
 			return nil
 		}
 		b, rerr := os.ReadFile(p)
@@ -259,7 +259,7 @@ func TestNoNewLargeFiles(t *testing.T) {
 			return rerr
 		}
 		rel = filepath.ToSlash(rel)
-		if !strings.HasPrefix(rel, "internal/") && !strings.HasPrefix(rel, "cmd/") {
+		if !strings.HasPrefix(rel, "internal/") && !strings.HasPrefix(rel, "cmd/") && !strings.HasPrefix(rel, "pkg/") {
 			return nil
 		}
 		b, rerr := os.ReadFile(p)

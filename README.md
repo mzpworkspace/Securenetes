@@ -106,7 +106,7 @@ That is enough to change this repository well.
 
 ```bash
 CGO_ENABLED=0 go build ./cmd/securenetes
-test -z "$(gofmt -l cmd internal)" && go vet ./... && go test ./...
+test -z "$(gofmt -l cmd internal pkg)" && go vet ./... && go test ./...
 tools/mirror-plane.sh start && SN_MIRROR_CONTEXT=sn-mirror SN_DOCKER_MIRROR=1 go test ./...   # the real mirror
 ```
 
@@ -120,7 +120,7 @@ system says **NOT RUN**.
 
 > [!NOTE]
 > **The open-source core is free, under the Apache License 2.0:** every feature in this repository, no limits, nothing to pay
-> (`plans.OpenAccess` in `internal/plans`). The plan, payment and invoice parts below are kept in the code, unsold, for later. The AI
+> (`plans.OpenAccess` in `pkg/plans`). The plan, payment and invoice parts below are kept in the code, unsold, for later. The AI
 > hunters run on the AI you connect with `securenetes ai connect`.
 
 ## 🚀 Install and run
@@ -232,10 +232,10 @@ every bug with its solution and whether the mirror proved it.
 | ![activity](docs/screenshots/app-activity.png) | ![sign in](docs/screenshots/app-signin.png) |
 
 **Ask Securenetes**: a corner assistant on the website and the dashboard. Ask anything (English or Hinglish);
-it answers solution first from the Securenetes guide, every rule and every ATT&CK technique (`internal/assist`). With an
+it answers solution first from the Securenetes guide, every rule and every ATT&CK technique (`pkg/assist`). With an
 Anthropic or Bedrock key on the billing server the model writes the answer from those passages only; without one the
 best guide passage is the answer; when nothing matches it names a person to write to, so a customer is never stuck.
-`SN_ASSIST_MODEL=off` keeps the model out. Its eval (`go test ./internal/assist -run TestEval -v`): 31 real customer
+`SN_ASSIST_MODEL=off` keeps the model out. Its eval (`go test ./pkg/assist -run TestEval -v`): 31 real customer
 questions, 29 answered first, all 31 in the top three. The dashboard's **Setup guide** walks a company through eight
 steps and ticks the ones it can see done.
 
@@ -570,15 +570,15 @@ internal/heal/       heal a copy, switch, lock         internal/mirror/ API-serv
 internal/prove/      Docker attack/heal mirror (apps, databases, Linux hosts)   internal/respond/ runtime defences
 internal/purple/     ATT&CK emulations vs Falco: blocked, seen or missed
 internal/host/       Linux host + network snapshot (read-only), rules, heal scripts
-internal/agent/      AI hunters: model client, bounded tool loop, parallel hunters, canary check
+pkg/agent/      AI hunters: model client, bounded tool loop, parallel hunters, canary check
 internal/scanners/   open-source scanners: catalog (pinned images, modes), runner with a time budget, SARIF/nuclei/ZAP parsers, a field-map reader for any JSON report, parallel proving
 internal/gate/       admission webhook                 internal/report/ PR Markdown
 internal/knowledge/  SQLite FTS5 index                 internal/visualize/ HTML attack graph
-internal/license/    Ed25519 licences, plans gating    internal/plans/  prices (paise)
+pkg/license/    Ed25519 licences, plans gating    pkg/plans/  prices (paise)
 internal/billing/    UPI/Razorpay/Stripe/PayPal           internal/api/   control plane
 action/  GitHub Action    deploy/  admission gate    examples/  test companies    testdata/  edge cases + golden
 schemas/ contracts        tools/mirror-plane.sh      internal/billing/app/  team dashboard (/app)
-internal/orchestra/  plane store, run engine, events, audit chain    internal/live/  live event hub
+internal/orchestra/  plane store, run engine, events, audit chain    pkg/live/  live event hub
 internal/devtools/   CI-only gates (benchgate, staticgate): never part of the binary
 ```
 

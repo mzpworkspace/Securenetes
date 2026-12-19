@@ -13,7 +13,7 @@ import (
 
 	"github.com/mzpworkspace/securenetes/internal/guard"
 	"github.com/mzpworkspace/securenetes/internal/heal"
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // copyTree copies the example infra into a fresh repo (with .git and .github), so the guard writes into a copy.

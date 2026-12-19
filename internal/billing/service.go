@@ -10,7 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/mzpworkspace/securenetes/internal/live"
+	"github.com/mzpworkspace/securenetes/pkg/live"
 	"net/url"
 	"regexp"
 	"sort"
@@ -19,8 +19,8 @@ import (
 
 	_ "modernc.org/sqlite" // pure Go SQLite
 
-	"github.com/mzpworkspace/securenetes/internal/license"
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/license"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // LicenseMaxTTL: licences are short-lived so refunds and revokes take effect.

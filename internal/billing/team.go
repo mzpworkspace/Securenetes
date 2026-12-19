@@ -6,11 +6,11 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
-	"github.com/mzpworkspace/securenetes/internal/live"
+	"github.com/mzpworkspace/securenetes/pkg/live"
 	"strings"
 
-	"github.com/mzpworkspace/securenetes/internal/dash"
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/dash"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // The team dashboard (/app): the company key's owner and the members it invites see the reports its machines send

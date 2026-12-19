@@ -17,9 +17,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/mzpworkspace/securenetes/internal/agent"
 	"github.com/mzpworkspace/securenetes/internal/intel"
 	"github.com/mzpworkspace/securenetes/internal/rules"
+	"github.com/mzpworkspace/securenetes/pkg/agent"
 )
 
 //go:embed guide.md

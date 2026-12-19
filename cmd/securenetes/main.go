@@ -17,8 +17,8 @@ import (
 	"github.com/mzpworkspace/securenetes/internal/aikey"
 	"github.com/mzpworkspace/securenetes/internal/exploited"
 	"github.com/mzpworkspace/securenetes/internal/heal"
-	"github.com/mzpworkspace/securenetes/internal/license"
 	"github.com/mzpworkspace/securenetes/internal/rules"
+	"github.com/mzpworkspace/securenetes/pkg/license"
 )
 
 var version = "dev"

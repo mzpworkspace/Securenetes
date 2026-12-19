@@ -11,8 +11,8 @@ import (
 	"testing"
 
 	"github.com/mzpworkspace/securenetes/internal/billing"
-	"github.com/mzpworkspace/securenetes/internal/license"
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/license"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // billingServer is a real billing server (in-process) whose signing key this binary trusts for the test.

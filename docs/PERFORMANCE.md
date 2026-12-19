@@ -7,7 +7,7 @@ benchmarks landed (W0).
 ## What is measured
 
 Benchmarks live next to the code (`internal/scanners/bench_test.go`, `internal/rules/bench_test.go`,
-`internal/graph/bench_test.go`, `internal/live/bench_test.go`) and run **offline on committed fixtures only** —
+`internal/graph/bench_test.go`, `pkg/live/bench_test.go`) and run **offline on committed fixtures only** —
 no Docker, no network. Scanner-parse benchmarks read the fixtures in `testdata/bench/` (2,000-result SARIF
 reports for trivy, grype and semgrep shapes; 2,000 nuclei JSON lines; a ZAP report with 200 alerts × 10
 instances). The 10,000-object cluster benchmarks build their docs deterministically in setup, before the timer
@@ -30,7 +30,7 @@ starts. Correlation runs over 20,000 generated findings; the live-hub benchmark 
 
 Fuzz targets cover every parser that reads untrusted bytes: each scanner output parser (SARIF, nuclei, ZAP,
 wapiti, nikto, sqlmap, nmap, swarm, and the YAML field-map reader for any other JSON report), the crawler's
-request reader, the AI claim parser and tool-input handling in `internal/agent`, the GitHub webhook signature and
+request reader, the AI claim parser and tool-input handling in `pkg/agent`, the GitHub webhook signature and
 body parsers in `internal/api`, the SSE `Last-Event-ID` parser in `internal/billing`, and the host and AWS
 snapshot readers. Seed corpora are committed in `<package>/testdata/fuzz/<Target>/` (next to the test, the only
 place Go reads them) and inline via `f.Add`; `go test` runs the seeds as unit tests. A fuzz target must never
@@ -41,7 +41,7 @@ panic, must stay inside the parser's size caps, and anything it cannot parse is 
 ```sh
 # Benchmarks (all, with allocations — the same flags CI uses):
 go test -run '^$' -bench . -benchmem -benchtime 1s -count 6 \
-  ./internal/scanners/ ./internal/rules/ ./internal/graph/ ./internal/live/
+  ./internal/scanners/ ./internal/rules/ ./internal/graph/ ./pkg/live/
 
 # One benchmark, more samples for a stable median:
 go test -run '^$' -bench BenchmarkParseSARIF -benchmem -benchtime 10x -count 10 ./internal/scanners/

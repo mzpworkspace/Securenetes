@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 const (
@@ -32,7 +32,7 @@ var PublicKeys = map[string]string{
 
 // BuildKID and BuildPublicKey add one more trusted key at build time (the release build, not the environment):
 //
-//	go build -ldflags "-X .../internal/license.BuildKID=sn-2026-12 -X .../internal/license.BuildPublicKey=BASE64"
+//	go build -ldflags "-X .../pkg/license.BuildKID=sn-2026-12 -X .../pkg/license.BuildPublicKey=BASE64"
 var BuildKID, BuildPublicKey string
 
 func init() {

@@ -11,13 +11,13 @@
 # Deadcode report at baseline (informational; CI prints it in the job summary):
 #   cmd/securenetes/args.go: itoa
 #   cmd/securenetes/intelcmd.go: multi.String, multi.Set
-#   internal/assist/assist.go: Assistant.Guide
+#   pkg/assist/assist.go: Assistant.Guide
 #   internal/billing/aigateway.go: AI.String
 #   internal/billing/service.go: Service.CreateTenant
 #   internal/coverage/coverage.go: Unmapped
-#   internal/dash/report.go: KnownDomain
+#   pkg/dash/report.go: KnownDomain
 #   internal/graph/chokepoints.go: RemainingPathsAfter
-#   internal/live/live.go: Hub.Open
+#   pkg/live/live.go: Hub.Open
 #   internal/pack/pack.go: All
 #   internal/scanners/run.go: Catalog.Estimate
 cmd/securenetes/args.go: func itoa is unused (U1000)

@@ -11,33 +11,17 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/license"
+	"github.com/mzpworkspace/securenetes/pkg/license"
 )
 
-// CertPrefix marks a signed Mirror Proof Certificate.
-const CertPrefix = "SNC1"
+// The certificate format lives in pkg/license (CertPrefix, CertProof, CertClaim) so the client and any server
+// share it.
+const CertPrefix = license.CertPrefix
 
-// CertProof is one attack -> heal -> re-attack -> health result from the mirror.
-type CertProof struct {
-	Target       string `json:"target"`
-	Hole         string `json:"hole"`
-	Heal         string `json:"heal"`
-	AttackBefore string `json:"attack_before"`
-	AttackAfter  string `json:"attack_after"`
-	HealthAfter  string `json:"health_after"`
-}
-
-// CertClaim is what a licensed binary reports after a passed mirror run.
-type CertClaim struct {
-	Version   string      `json:"version"`
-	Resources int         `json:"resources"`
-	Findings  int         `json:"findings"`
-	Healed    int         `json:"healed"`
-	Proofs    []CertProof `json:"proofs"`
-	Twin      string      `json:"twin"`     // what the API-server twin said about the healed manifests
-	Defences  int         `json:"defences"` // runtime defences accepted by the real schemas
-	Evidence  string      `json:"evidence"` // sha256 of the healed manifests + findings (hex)
-}
+type (
+	CertProof = license.CertProof
+	CertClaim = license.CertClaim
+)
 
 var (
 	hexRe  = regexp.MustCompile(`^[0-9a-f]{64}$`)
@@ -71,7 +55,8 @@ func (s *Service) IssueCertificate(tenantID string, c CertClaim) (string, string
 		if p.AttackBefore != "WORKED" || p.AttackAfter != "BLOCKED" || p.HealthAfter != "PASS" {
 			return "", "", bad(422, "proof %d is not proven (attack must work before, be blocked after, service healthy)", i+1)
 		}
-		c.Proofs[i] = CertProof{clip(p.Target, 200), clip(p.Hole, 200), clip(p.Heal, 400), p.AttackBefore, p.AttackAfter, p.HealthAfter}
+		c.Proofs[i] = CertProof{Target: clip(p.Target, 200), Hole: clip(p.Hole, 200), Heal: clip(p.Heal, 400),
+			AttackBefore: p.AttackBefore, AttackAfter: p.AttackAfter, HealthAfter: p.HealthAfter}
 	}
 	if !hexRe.MatchString(c.Evidence) || c.Resources < 0 || c.Findings < 0 || c.Healed < 0 || c.Defences < 0 {
 		return "", "", bad(422, "evidence must be a sha256 hex digest and counts must be >= 0")

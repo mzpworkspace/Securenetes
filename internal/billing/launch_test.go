@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 // During the launch every new company gets a free month of Pro, with no card and no grace after it; buying adds

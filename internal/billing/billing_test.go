@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/license"
-	"github.com/mzpworkspace/securenetes/internal/plans"
+	"github.com/mzpworkspace/securenetes/pkg/license"
+	"github.com/mzpworkspace/securenetes/pkg/plans"
 )
 
 const keySecret, whSecret, adminToken = "rzp_secret", "wh_secret", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -872,14 +872,14 @@ func TestSharingRewards(t *testing.T) {
 func TestMirrorProofCertificate(t *testing.T) {
 	e := setup(t)
 	claim := CertClaim{Version: "dev", Resources: 9, Findings: 108, Healed: 52, Twin: "accepted",
-		Evidence: strings.Repeat("ab", 32), Proofs: []CertProof{{"Deployment/shop/cache", "SN040 Redis without a password",
-			"requirepass from a Secret", "WORKED", "BLOCKED", "PASS"}}}
+		Evidence: strings.Repeat("ab", 32), Proofs: []CertProof{{Target: "Deployment/shop/cache", Hole: "SN040 Redis without a password",
+			Heal: "requirepass from a Secret", AttackBefore: "WORKED", AttackAfter: "BLOCKED", HealthAfter: "PASS"}}}
 	if _, _, err := e.svc.IssueCertificate(e.t.ID, claim); status(err) != 402 {
 		t.Fatal("free companies get no certificate", err)
 	}
 	_, _ = e.svc.RecordManualPayment(e.t.ID, "starter", "monthly", price("starter", "monthly"), "UTR444444", "admin")
 	bad := claim
-	bad.Proofs = []CertProof{{"x", "y", "z", "WORKED", "WORKED", "PASS"}}
+	bad.Proofs = []CertProof{{Target: "x", Hole: "y", Heal: "z", AttackBefore: "WORKED", AttackAfter: "WORKED", HealthAfter: "PASS"}}
 	if _, _, err := e.svc.IssueCertificate(e.t.ID, bad); status(err) != 422 {
 		t.Fatal("an unproven heal is never certified", err)
 	}

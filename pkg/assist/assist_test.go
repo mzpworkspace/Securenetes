@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mzpworkspace/securenetes/internal/agent"
+	"github.com/mzpworkspace/securenetes/pkg/agent"
 )
 
 // evalSet is the assistant's eval: questions customers really ask (English and Hinglish), and the guide section

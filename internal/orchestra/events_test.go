@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mzpworkspace/securenetes/internal/live"
+	"github.com/mzpworkspace/securenetes/pkg/live"
 )
 
 // emit commits one event for tenant in its own transaction.
@@ -452,7 +452,7 @@ func TestAuditHeadCatchesAFullRewrite(t *testing.T) {
 
 func TestEventTypesMatchTheLiveHub(t *testing.T) {
 	if !reflect.DeepEqual(EventTypes, live.PlaneTypes) {
-		t.Fatalf("internal/live.PlaneTypes drifted from orchestra.EventTypes:\n live  %v\n plane %v", live.PlaneTypes, EventTypes)
+		t.Fatalf("pkg/live.PlaneTypes drifted from orchestra.EventTypes:\n live  %v\n plane %v", live.PlaneTypes, EventTypes)
 	}
 }
 

@@ -45,7 +45,7 @@ MCP group, or the MCP group imports any of them. `cmd/securenetes/mcpcmd.go` is 
    Adding a domain = adding a pack; the plugin picks it up with no other change.
 3. **Contracts**: `schemas/` holds the shapes every part reads and writes (ScanResult v1; a Go test checks it).
 4. **Licences** are verified offline (Ed25519). The billing server signs them; `PublicKeys` in
-   `internal/license` lists the keys a build trusts (never read from the environment).
+   `pkg/license` lists the keys a build trusts (never read from the environment).
 5. **Honesty**: a domain that needs a collector says which one and shows its heal plan. Never shown as covered.
 6. **Mirror first**: nothing touches real files until the heal passed the mirror; the mirror refuses any
    context with "prod".
@@ -56,11 +56,11 @@ MCP group, or the MCP group imports any of them. `cmd/securenetes/mcpcmd.go` is 
 |---|---|
 | Plugin (Go binary), every command | `cmd/securenetes/` |
 | Packs, rules, graph, intel, heal, mirror, prove, respond, gate, report, knowledge, visualize | `internal/` |
-| Licences, plans, billing server, control plane API | `internal/license`, `internal/plans`, `internal/billing`, `internal/api` |
+| Licences, plans, billing server, control plane API | `pkg/license`, `pkg/plans`, `internal/billing`, `internal/api` |
 | CI integration | `action/` (builds the binary, `securenetes report` + `securenetes comment`) |
 | MCP group: server for AI agents, and how each agent adds it | `internal/mcp/`, `mcp/`, `.claude-plugin/marketplace.json`, `gemini-extension.json` |
 | Real mirror control plane | `tools/mirror-plane.sh` (etcd + kube-apiserver); CRDs embedded in the binary |
-| Team dashboard (embedded pages, served at `/app` by the billing server) | `internal/billing/app/`, `internal/dash/` |
+| Team dashboard (embedded pages, served at `/app` by the billing server) | `internal/billing/app/`, `pkg/dash/` |
 | Open-source scanners (`sweep`, `on --mode`): catalog, time-budgeted runner, parsers | `internal/scanners/` (catalog in `internal/scanners/catalog/*.yaml`) |
 | Contracts | `schemas/` |
 

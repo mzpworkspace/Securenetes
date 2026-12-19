@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mzpworkspace/securenetes/internal/dash"
 	"github.com/mzpworkspace/securenetes/internal/scanners"
+	"github.com/mzpworkspace/securenetes/pkg/dash"
 )
 
 func TestCatalogueListsEveryAdapterSortedAndStable(t *testing.T) {
@@ -62,7 +62,7 @@ func TestCatalogueListsEveryAdapterSortedAndStable(t *testing.T) {
 func TestScannerDomainsAreDashboardDomains(t *testing.T) {
 	for d := range scanners.Domains {
 		if !dash.KnownDomain(d) {
-			t.Errorf("scanner domain %q is not taken by the dashboard (internal/dash)", d)
+			t.Errorf("scanner domain %q is not taken by the dashboard (pkg/dash)", d)
 		}
 	}
 }
