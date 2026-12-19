@@ -33,12 +33,18 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then BASE="origin/${{ github.base_ref }}"; else BASE="HEAD^"; fi
           git worktree add "$RUNNER_TEMP/base" "$BASE"
           PKGS="./internal/scanners/ ./internal/rules/ ./internal/graph/ ./pkg/live/"
+          # A package that moved (internal/ -> pkg/, ADR 0003) is benchmarked where the base has it; benchgate compares
+          # by benchmark name, so the move itself is not a regression.
+          BASE_PKGS=""
+          for p in $PKGS; do
+            if [ -d "$RUNNER_TEMP/base/$p" ]; then BASE_PKGS="$BASE_PKGS $p"; else BASE_PKGS="$BASE_PKGS ./internal/$(basename "$p")/"; fi
+          done
           : > bench-head.txt; : > "$GITHUB_WORKSPACE/bench-base.txt"
           for round in 1 2 3 4 5 6; do
             echo "== round $round: head"
             go test -run '^$' -bench . -benchmem -benchtime 1s -count 1 $PKGS | tee -a bench-head.txt
             echo "== round $round: base"
-            (cd "$RUNNER_TEMP/base" && go test -run '^$' -bench . -benchmem -benchtime 1s -count 1 $PKGS) \
+            (cd "$RUNNER_TEMP/base" && go test -run '^$' -bench . -benchmem -benchtime 1s -count 1 $BASE_PKGS) \
               | tee -a "$GITHUB_WORKSPACE/bench-base.txt"
           done
       - name: compare with benchstat
