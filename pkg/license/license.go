@@ -23,7 +23,7 @@ const (
 	maxToken  = 8192
 )
 
-// PublicKeys may sign licences: key id -> base64 raw Ed25519 public key (from `securenetes billing keygen`).
+// PublicKeys may sign licences: key id -> base64 raw Ed25519 public key (from `securenetes-enterprise keygen`).
 // Deliberately not read from the environment (anyone could add their own key).
 var PublicKeys = map[string]string{
 	// The billing server at securenetes.storive.in (also served at /v1/certificates/public-key).

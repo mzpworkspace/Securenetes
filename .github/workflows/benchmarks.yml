@@ -56,7 +56,6 @@ jobs:
           - {pkg: scanners, dir: internal/scanners}
           - {pkg: agent, dir: pkg/agent}
           - {pkg: api, dir: internal/api}
-          - {pkg: billing, dir: internal/billing}
           - {pkg: host, dir: internal/host}
           - {pkg: aws, dir: internal/aws}
     steps:

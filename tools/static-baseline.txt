@@ -12,8 +12,6 @@
 #   cmd/securenetes/args.go: itoa
 #   cmd/securenetes/intelcmd.go: multi.String, multi.Set
 #   pkg/assist/assist.go: Assistant.Guide
-#   internal/billing/aigateway.go: AI.String
-#   internal/billing/service.go: Service.CreateTenant
 #   internal/coverage/coverage.go: Unmapped
 #   pkg/dash/report.go: KnownDomain
 #   internal/graph/chokepoints.go: RemainingPathsAfter
@@ -25,7 +23,5 @@ cmd/securenetes/intelcmd.go: type multi is unused (U1000)
 cmd/securenetes/intelcmd.go: func (*multi).String is unused (U1000)
 cmd/securenetes/intelcmd.go: func (*multi).Set is unused (U1000)
 cmd/securenetes/push_test.go: should use errb.Bytes() instead of []byte(errb.String()) (S1030)
-internal/billing/keys_test.go: identical expressions on the left and right side of the '||' operator (SA4000)
-internal/billing/paypal.go: the surrounding loop is unconditionally terminated (SA4004)
 internal/prove/host.go: should replace loop with watch = append(watch, s.SUID...) (S1011)
 internal/scanners/scanners_test.go: this value of c is never used (SA4006)

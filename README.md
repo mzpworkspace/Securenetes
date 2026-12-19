@@ -233,7 +233,7 @@ every bug with its solution and whether the mirror proved it.
 
 **Ask Securenetes**: a corner assistant on the website and the dashboard. Ask anything (English or Hinglish);
 it answers solution first from the Securenetes guide, every rule and every ATT&CK technique (`pkg/assist`). With an
-Anthropic or Bedrock key on the billing server the model writes the answer from those passages only; without one the
+Anthropic or Bedrock key on the hosted server (Enterprise edition) the model writes the answer from those passages only; without one the
 best guide passage is the answer; when nothing matches it names a person to write to, so a customer is never stuck.
 `SN_ASSIST_MODEL=off` keeps the model out. Its eval (`go test ./pkg/assist -run TestEval -v`): 31 real customer
 questions, 29 answered first, all 31 in the top three. The dashboard's **Setup guide** walks a company through eight
@@ -335,7 +335,7 @@ steps and ticks the ones it can see done.
 | Command | What it does |
 |---|---|
 | `securenetes api serve` | control plane: GitHub App webhooks, install binding, reports |
-| `securenetes billing keygen\|serve\|tenant-create\|record-payment\|revoke\|license` | the key server and website (Ideolect runs the hosted one; its runbook is in the internal ops repository) |
+| (hosted key server, website, payments, team dashboard) | not in the open core: the Enterprise edition's `securenetes-enterprise serve` (ADR 0003); the CLI here is its client (`license login`, `report --push`, `certify`) |
 
 Global flags: `--license TOKEN|FILE`, `--lock FILE`.
 
@@ -371,7 +371,7 @@ flowchart LR
   plugin --> G[admission gate]
   plugin --> R[PR report + comment]
   API[control plane: GitHub App] --> plugin
-  B[billing: UPI, Razorpay, Stripe, PayPal -> signed licence] --> plugin
+  B[key server (Enterprise edition): signed licences] -.-> plugin
 ```
 
 ## 🧩 What it does (all in Go, tested on real systems)
@@ -402,8 +402,7 @@ flowchart LR
 | Knowledge index (SQLite FTS5, Hinglish words), answers fixes first | `knowledge build`, `ask "..."` |
 | PR report + one PR comment, GitHub Action | `report`, `comment`, [`action/`](action/) |
 | Control plane (GitHub App webhooks, install binding, tenant isolation) | `api serve` |
-| Billing: UPI direct, Razorpay, Stripe, PayPal (USD); signed Ed25519 licences | `billing ...` |
-| GST tax invoice for every payment (SAC 997331, 18% included in the price; CGST+SGST in the seller's state, IGST across states, export zero-rated under LUT), gapless numbers per financial year, credit note on refund; the buyer adds GSTIN/state on `/app` → Invoices and opens each invoice there (print to PDF); monthly CSV for GSTR-1 | `billing invoices --month YYYY-MM` |
+| Signed Ed25519 licences and Mirror Proof Certificates, verified offline (the server that issues them is in the Enterprise edition) | `license ...`, `certify`, `certificate verify` |
 
 </details>
 
@@ -447,7 +446,7 @@ In CI, set the secret `SECURENETES_API_KEY` (the guard's `.securenetes/guard.sh`
 **Already have a key, lost it, or on a new machine?** On the pay page choose **Sign in with email**: a 6-digit
 code goes to the email the key was made with (works once, for 10 minutes, 5 tries; at most 5 codes an hour). It
 opens the dashboard, where the owner can **make a new company key** (the old one stops at once). The page answers
-the same whether or not an email has a key. The billing server needs `SN_SMTP_*` for this (Amazon SES SMTP works).
+the same whether or not an email has a key. The hosted server (Enterprise edition) sends the codes.
 
 ### Team dashboard
 
@@ -487,12 +486,6 @@ page runs only its own scripts.
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `SN_AGENT_MODEL`; `SN_EGRESS_PARENT=host:port` | `deep`, `ultra`, `sweep`, `hunt`, `on` | the model (or `securenetes ai connect NAME` once): Claude (Opus by default), ChatGPT (GPT-5.5), Gemini (gemini-3.8-flash), DeepSeek (deepseek-flash), in that order; `SN_AGENT_MODEL` names another of its models. The key reaches an agent through Docker's environment, never a command line; with none the agents are skipped, not failed. `SN_EGRESS_PARENT`: a company proxy the egress proxy goes through |
 | `AWS_BEARER_TOKEN_BEDROCK` (Amazon Bedrock API key), `AWS_REGION` (default `ap-south-1`) | `hunt`, `on` | the same hunters through Amazon Bedrock (default `global.anthropic.claude-opus-5-5`); an Anthropic key wins if both are set |
 | `SECURENETES_API_KEY` + `SECURENETES_BILLING_URL` | `hunt`, `on` | Securenetes AI: the hunters reach the model through the Securenetes gateway, inside the plan's monthly AI budget (Starter $10, Pro $22, Enterprise $60 of model cost); when it is used up they stop with an upgrade message, never a weaker model |
-| `SN_AI_USD_PER_MTOK_IN`, `SN_AI_USD_PER_MTOK_OUT` | `billing serve` | the gateway's model prices (default Claude Opus 5.5: $4 / $20); the gateway is on when the billing server has an Anthropic or Bedrock key |
-| `SN_SIGNING_KEY`, `SN_SIGNING_KID`, `SN_ADMIN_TOKEN`, `SN_DB` | `billing` | licence signing key (from `billing keygen`), admin token (32+), database |
-| `SN_SMTP_ADDR` (host:587), `SN_SMTP_FROM`, `SN_SMTP_USER` + `SN_SMTP_PASS` | `billing` | sends sign-in codes by email (STARTTLS required, never plain); without it sign-in by email says it is off |
-| `SN_PUBLIC_URL`, `SN_UPI_VPA`, `SN_UPI_NAME`, `SN_ENABLE_TEST_PLAN` | `billing` | return URL for Stripe/PayPal; direct UPI to your UPI ID; hidden ₹1/$1 test plan |
-| `RAZORPAY_*`, `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET`, `PAYPAL_CLIENT_ID` + `PAYPAL_CLIENT_SECRET` + `PAYPAL_WEBHOOK_ID` (+ `PAYPAL_LIVE=1`) | `billing` | each payment provider is on only when its keys are set |
-| `SN_GST_GSTIN`, `SN_GST_NAME`, `SN_GST_ADDRESS` (+ `SN_GST_LEGAL`, `SN_GST_PHONE`, `SN_GST_EMAIL`, `SN_GST_PREFIX` default `SN`, `SN_GST_LUT`) | `billing` | the seller on every GST invoice; with no GSTIN no invoice is issued; a bad GSTIN stops the server |
 | `GITHUB_WEBHOOK_SECRET`, `SN_STATE_SECRET`, `SN_ADMIN_TOKEN`, `GITHUB_APP_SLUG`, `SN_API_DB` | `api serve` | GitHub App control plane (secrets 32+ chars) |
 | `SECURENETES_CATALOG` | `intel` | extra catalog folders (new tools/techniques with no code change) |
 
@@ -562,7 +555,7 @@ agent gives the person the `--apply` command. Plans and limits are the same as o
 ## 📁 Project structure
 
 ```
-cmd/securenetes/     the one binary: every command (on, scan, ..., gate, api, billing)
+cmd/securenetes/     the one binary: every command (on, scan, ..., gate, api)
 internal/pack/       the plugin: packs say from the files whether they fit
 internal/rules/      Kubernetes rules + fixes          internal/cicd/  internal/deps/
 internal/graph/      attack graph, choke points        internal/intel/ ATT&CK, tools, heal layers, catalog
@@ -570,14 +563,14 @@ internal/heal/       heal a copy, switch, lock         internal/mirror/ API-serv
 internal/prove/      Docker attack/heal mirror (apps, databases, Linux hosts)   internal/respond/ runtime defences
 internal/purple/     ATT&CK emulations vs Falco: blocked, seen or missed
 internal/host/       Linux host + network snapshot (read-only), rules, heal scripts
-pkg/agent/      AI hunters: model client, bounded tool loop, parallel hunters, canary check
+pkg/agent/           AI hunters: model client, bounded tool loop, parallel hunters, canary check
 internal/scanners/   open-source scanners: catalog (pinned images, modes), runner with a time budget, SARIF/nuclei/ZAP parsers, a field-map reader for any JSON report, parallel proving
 internal/gate/       admission webhook                 internal/report/ PR Markdown
 internal/knowledge/  SQLite FTS5 index                 internal/visualize/ HTML attack graph
-pkg/license/    Ed25519 licences, plans gating    pkg/plans/  prices (paise)
-internal/billing/    UPI/Razorpay/Stripe/PayPal           internal/api/   control plane
+pkg/license/         Ed25519 licences and certificates   pkg/plans/  plans, limits, prices (paise)
+pkg/dash/            the report a dashboard receives      pkg/assist/ the assistant      internal/api/   control plane
 action/  GitHub Action    deploy/  admission gate    examples/  test companies    testdata/  edge cases + golden
-schemas/ contracts        tools/mirror-plane.sh      internal/billing/app/  team dashboard (/app)
+schemas/ contracts        tools/mirror-plane.sh      pkg/: the public surface the Enterprise edition builds on (ADR 0003)
 internal/orchestra/  plane store, run engine, events, audit chain    pkg/live/  live event hub
 internal/devtools/   CI-only gates (benchgate, staticgate): never part of the binary
 ```

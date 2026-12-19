@@ -766,7 +766,7 @@ func licenseStatus(c *ctx) int {
 	return exitOK
 }
 
-// keyStatus is the billing server's view of a company key (internal/billing KeyStatus).
+// keyStatus is the billing server's view of a company key (KeyStatus in the Enterprise server).
 type keyStatus struct {
 	Plan          string `json:"plan"`
 	State         string `json:"state"`

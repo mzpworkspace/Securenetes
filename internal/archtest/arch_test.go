@@ -116,13 +116,32 @@ func TestPacksImportCoreNeverEachOther(t *testing.T) {
 	}
 }
 
-// internal/billing is the hosted server's own package: only the server binary (cmd/securenetes, which runs
-// the billing service) may import it. The MCP subset of this rule (core never imports internal/mcp, except
-// the one wiring file in cmd) is enforced at file level by internal/mcp/boundary_test.go.
-func TestBillingOnlyImportedByServerBinary(t *testing.T) {
-	for _, p := range importers(listPackages(t), module+"internal/billing") {
-		if p != module+"cmd/securenetes" {
-			t.Errorf("%s imports internal/billing: only the server binary (cmd/securenetes) may", p)
+// The open core never imports private code (ADR 0001, ADR 0003): no package here may depend on the Enterprise
+// module, and the hosted server lives there, not here.
+func TestCoreNeverImportsEnterprise(t *testing.T) {
+	for p, imports := range listPackages(t) {
+		for _, im := range imports {
+			if strings.Contains(strings.ToLower(im), "securenetes-enterprise") {
+				t.Errorf("%s imports %s: the open core never imports private code", p, im)
+			}
+		}
+	}
+	if _, err := os.Stat("../billing"); err == nil {
+		t.Error("internal/billing is back: the hosted server lives in the Enterprise edition (ADR 0003)")
+	}
+}
+
+// pkg/ is the public surface Enterprise builds on (ADR 0003): it may use internal/ packages, but never the command
+// wiring.
+func TestPkgNeverImportsCmd(t *testing.T) {
+	for p, imports := range listPackages(t) {
+		if !strings.HasPrefix(p, module+"pkg/") {
+			continue
+		}
+		for _, im := range imports {
+			if strings.HasPrefix(im, module+"cmd/") {
+				t.Errorf("%s imports %s: pkg/ is a library surface", p, im)
+			}
 		}
 	}
 }
@@ -186,11 +205,6 @@ func TestCmdExposesNoLogic(t *testing.T) {
 // cannot be missing (a build error), or a crypto/rand failure where falling back would mean predictable
 // ids, keys or canaries.
 var panicExemptions = map[string]bool{
-	"internal/billing/dashboard.go|panic(\"billing: embedded dashboard file missing: \" + p) // a build error, caught by every test": true,
-	"internal/billing/dashboard.go|panic(\"billing: embedded dashboard page missing\")":                                              true,
-	"internal/billing/service.go|panic(err) // never fall back to predictable ids or keys":                                           true,
-	"internal/billing/service.go|panic(err) // never fall back to a predictable key":                                                 true,
-	"internal/billing/team.go|panic(err)":                                                                       true,
 	"internal/intel/intel.go|panic(\"intel data: \" + err.Error())":                                             true,
 	"internal/intel/intel.go|panic(err.Error())":                                                                true,
 	"internal/mcp/bundle.go|panic(err) // embedded at build time: cannot be missing":                            true,

@@ -20,4 +20,4 @@ securenetes api serve --host 127.0.0.1 --port 8000                         # put
 Storage is SQLite (`SN_API_DB`, pure Go, no CGO). Tests: `go test ./internal/api`.
 
 Next: GitHub OAuth sign-in (replace API-key sign-in and prove the user can see the installation), hosted worker
-that pulls queued jobs, billing (`securenetes billing`) merged into this service.
+that pulls queued jobs, the hosted server (Enterprise edition) beside it.

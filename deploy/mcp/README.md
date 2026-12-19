@@ -24,7 +24,7 @@ listens on 127.0.0.1 only.
 ## 3. Binary, user, service (on the server)
 
 ```sh
-# from your laptop: build and copy (the same binary as billing, if it already runs there)
+# from your laptop: build and copy 
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o securenetes ./cmd/securenetes
 scp securenetes you@server:/tmp/securenetes
 
@@ -64,4 +64,4 @@ claude mcp add --transport http securenetes-hosted https://mcp.example.com/mcp
 ## Size
 
 The hosted tools are light (20–50 MB of memory per process). One small instance (2 vCPU, 2 GB) runs it beside
-billing. Grow it only when CPU stays above 60%.
+other services. Grow it only when CPU stays above 60%.
