@@ -18,7 +18,7 @@
 [![MCP](https://img.shields.io/badge/MCP-Claude_·_Cursor_·_Gemini-8a9691?style=flat-square)](#-use-it-from-an-ai-agent-mcp)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-5fd0b4?style=flat-square)](CONTRIBUTING.md)
 
-**[Install and run](#-install-and-run)** &nbsp;·&nbsp; **[See it run](#-see-it-run)** &nbsp;·&nbsp; **[Every command](#-every-command)** &nbsp;·&nbsp; **[Architecture](#-architecture)** &nbsp;·&nbsp; **[MCP](#-use-it-from-an-ai-agent-mcp)** &nbsp;·&nbsp; **[Website](https://securenetes.storive.in)**
+**[Start here](#-start-here-people-and-ai-agents)** &nbsp;·&nbsp; **[Install and run](#-install-and-run)** &nbsp;·&nbsp; **[See it run](#-see-it-run)** &nbsp;·&nbsp; **[Every command](#-every-command)** &nbsp;·&nbsp; **[Architecture](#-architecture)** &nbsp;·&nbsp; **[MCP](#-use-it-from-an-ai-agent-mcp)** &nbsp;·&nbsp; **[Website](https://securenetes.storive.in)**
 
 </div>
 
@@ -68,6 +68,51 @@ traffic asks first.
 </td>
 </tr>
 </table>
+
+## 🧭 Start here: people and AI agents
+
+Read this section, then [`CLAUDE.md`](CLAUDE.md) (the binding rules), then the ADRs in [`docs/adr/`](docs/adr/README.md).
+That is enough to change this repository well.
+
+**The strategy in five lines**
+
+1. **Prove, do not list.** A finding counts only when an attack worked on the mirror; a heal ships only when the
+   re-attack fails and the service stays healthy. That proof is the product.
+2. **The mirror sits in the middle.** Attacks only ever hit a duplicate of the company; any context with "prod" is
+   refused. The same proven fix then reaches the real systems, and live defence stays beside them.
+3. **One core, many packs.** The core is the loop; every domain (Kubernetes, hosts, AWS, CI/CD, code, data) is a pack
+   that `securenetes auto` switches on. Knowledge grows through YAML packs, not code.
+4. **Adapters, not copies.** Every open tool runs as a pinned container through the catalogue gate (licence
+   allow-list, digest, a real recorded run, outcome heal|jail|plan). We never re-write what an open tool does well.
+5. **One static Go binary, the right language around it.** The binary is Go (`CGO_ENABLED=0`, no new dependency
+   without the founder's written yes). Everything beside it uses the language that is strongest for its job, from
+   the table in [ADR 0005](docs/adr/0005-language-per-job.md) (C for eBPF, Rust for sandboxes, TypeScript for the
+   browser, the SIEM's own query language, ...), never by habit.
+
+**Where a change goes**
+
+| You want to add | Put it in | Gate that checks it |
+|---|---|---|
+| an attack tool, technique or heal plan | a YAML pack: `internal/intel/catalog/` (built in) or [`securenetes-packs`](https://github.com/Ideolect/securenetes-packs) | a pack with any tool or technique left without a heal plan is refused |
+| an open-source scanner | an entry in `internal/scanners/catalog/scanners.yaml` | `securenetes catalogue`, licence allow-list, pinned digest, recorded output in `testdata/adapters/` |
+| a new domain (cloud, OS, data store) | a pack in `internal/pack` with its collector, rules and heals | the mirror proves every heal; until a collector exists the domain shows "collector needed" |
+| a runtime defence | `internal/respond` (policies for Tetragon, KubeArmor, WAF) | the twin API server judges every policy |
+| an architecture decision | a new ADR in `docs/adr/` before the code | the founder accepts it |
+| hosted-service config, Enterprise features, SIEM content, benchmarks | the right repository in [`docs/REPOS.md`](docs/REPOS.md), never here | this repository never imports private code |
+
+**Build and check (the same as CI)**
+
+```bash
+CGO_ENABLED=0 go build ./cmd/securenetes
+test -z "$(gofmt -l cmd internal)" && go vet ./... && go test ./...
+tools/mirror-plane.sh start && SN_MIRROR_CONTEXT=sn-mirror SN_DOCKER_MIRROR=1 go test ./...   # the real mirror
+```
+
+**What is next** is decided, not guessed: the build order and the task files live in the strategy repository, and
+the open architecture decisions are [ADR 0002](docs/adr/0002-storage-postgres.md) (PostgreSQL for the hosted plane)
+and [ADR 0004](docs/adr/0004-runtime-isolation-proof-primitives.md) (kernel enforcement, microVM mirror tiers,
+fuzzing and emulation in the mirror, zero-regression heals with signed attestations). Anything not run on a real
+system says **NOT RUN**.
 
 ## 💚 Free for everyone
 
@@ -532,6 +577,8 @@ internal/license/    Ed25519 licences, plans gating    internal/plans/  prices (
 internal/billing/    UPI/Razorpay/Stripe/PayPal           internal/api/   control plane
 action/  GitHub Action    deploy/  admission gate    examples/  test companies    testdata/  edge cases + golden
 schemas/ contracts        tools/mirror-plane.sh      internal/billing/app/  team dashboard (/app)
+internal/orchestra/  plane store, run engine, events, audit chain    internal/live/  live event hub
+internal/devtools/   CI-only gates (benchgate, staticgate): never part of the binary
 ```
 
 ## 🧪 Tests

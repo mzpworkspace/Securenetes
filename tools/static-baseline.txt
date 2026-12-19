@@ -1,6 +1,6 @@
 # Staticcheck baseline (T79) — existing findings on main when the gate landed.
 # Owner: repo maintainers. Baseline date: 2026-12-19.
-# Format: path/file.go: message (CODE) — line/column ignored by tools/staticgate.py.
+# Format: path/file.go: message (CODE) — line/column ignored by internal/devtools/staticgate.
 # New findings fail CI. Fix the finding, or baseline it here with a reason and a follow-up task.
 # Removing the dead code named here happens in separate small PRs (T79 item 3), not by editing this file alone.
 #

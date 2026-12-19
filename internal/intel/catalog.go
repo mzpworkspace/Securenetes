@@ -1,8 +1,11 @@
 package intel
 
 import (
+	"bytes"
 	"embed"
+	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -82,7 +85,12 @@ func loaded(name string) bool {
 // LoadPack validates a pack and, only if everything checks out, adds it to the knowledge.
 func LoadPack(raw []byte, file string) (PackInfo, error) {
 	var doc packFile
-	if err := yaml.Unmarshal(raw, &doc); err != nil {
+	dec := yaml.NewDecoder(bytes.NewReader(raw))
+	dec.KnownFields(true) // a misspelt key ("techniqes:") must refuse the pack, never load it empty
+	if err := dec.Decode(&doc); err != nil {
+		if errors.Is(err, io.EOF) {
+			err = errors.New("the file is empty")
+		}
 		return PackInfo{}, CatalogError{fmt.Sprintf("SOLUTION: fix the YAML in %s: %v", file, err)}
 	}
 	base := filepath.Base(file)
@@ -99,7 +107,15 @@ func LoadPack(raw []byte, file string) (PackInfo, error) {
 		gap = "needs the " + doc.Collector
 	}
 	var newTechs []*Technique
+	seen := map[string]bool{}
 	for _, t := range doc.Techniques {
+		if strings.TrimSpace(t.ID) == "" || strings.TrimSpace(t.Name) == "" {
+			return PackInfo{}, CatalogError{fmt.Sprintf("SOLUTION: give every technique in %s an id and a name.", base)}
+		}
+		if seen[t.ID] {
+			return PackInfo{}, CatalogError{fmt.Sprintf("SOLUTION: technique %s is listed twice in %s; keep one.", t.ID, base)}
+		}
+		seen[t.ID] = true
 		if ByID[t.ID] != nil {
 			continue
 		}
@@ -113,7 +129,10 @@ func LoadPack(raw []byte, file string) (PackInfo, error) {
 			continue
 		}
 		var v struct{ Layer, URL, Note string }
-		_ = toolNodes[n].Decode(&v)
+		if err := toolNodes[n].Decode(&v); err != nil || strings.TrimSpace(v.Layer) == "" {
+			return PackInfo{}, CatalogError{fmt.Sprintf("SOLUTION: give heal tool %s in %s a layer, url and note "+
+				"(a mapping, not a list).", n, base)}
+		}
 		newHeal[n] = HealTool{n, v.Layer, v.URL, v.Note}
 	}
 	knownHeal := func(n string) bool { _, a := HealTools[n]; _, b := newHeal[n]; return a || b }
@@ -135,7 +154,10 @@ func LoadPack(raw []byte, file string) (PackInfo, error) {
 			return PackInfo{}, CatalogError{fmt.Sprintf("SOLUTION: add technique %s to the pack %s before healing it.", tid, base)}
 		}
 		var layers [][]string
-		_ = healNodes[tid].Decode(&layers)
+		if err := healNodes[tid].Decode(&layers); err != nil || len(layers) == 0 {
+			return PackInfo{}, CatalogError{fmt.Sprintf("SOLUTION: write the heal layers of %s in %s as a list of "+
+				"[tool, prevent|detect|respond, auto|audit|approval, what].", tid, base)}
+		}
 		for _, l := range layers {
 			if len(l) != 4 || !knownHeal(l[0]) || (l[1] != "prevent" && l[1] != "detect" && l[1] != "respond") {
 				return PackInfo{}, CatalogError{fmt.Sprintf("SOLUTION: fix heal layer %v for %s in %s "+
@@ -165,7 +187,10 @@ func LoadPack(raw []byte, file string) (PackInfo, error) {
 			Techniques []string `yaml:"techniques"`
 			URL        string   `yaml:"url"`
 		}
-		_ = attackNodes[name].Decode(&v)
+		if err := attackNodes[name].Decode(&v); err != nil {
+			return PackInfo{}, CatalogError{fmt.Sprintf("SOLUTION: write attack tool %s in %s as a mapping with "+
+				"tactic, techniques and url: %v", name, base, err)}
+		}
 		var missing []string
 		for _, id := range v.Techniques {
 			if !knownTech(id) {
@@ -182,6 +207,10 @@ func LoadPack(raw []byte, file string) (PackInfo, error) {
 		}
 		tools = append(tools, Tool{Name: name, Tactic: v.Tactic, Scope: domain, Techniques: v.Techniques, URL: v.URL,
 			Pack: pack})
+	}
+	if len(newTechs) == 0 && len(tools) == 0 && len(newHeal) == 0 && len(healIDs) == 0 {
+		return PackInfo{}, CatalogError{fmt.Sprintf("SOLUTION: %s adds nothing (no new technique, attack tool, heal "+
+			"tool or heal layer); add its content or remove the file.", base)}
 	}
 	// all checks passed: apply
 	for _, t := range newTechs {
@@ -238,12 +267,15 @@ func LoadCatalogs() error {
 		if dir == "" {
 			continue
 		}
+		if st, err := os.Stat(dir); err != nil || !st.IsDir() {
+			return CatalogError{fmt.Sprintf("SOLUTION: point SECURENETES_CATALOG at a folder of packs; %s is not one.", dir)}
+		}
 		files, _ := filepath.Glob(filepath.Join(dir, "*.yaml"))
 		sort.Strings(files)
 		for _, f := range files {
 			raw, err := os.ReadFile(f)
 			if err != nil {
-				continue
+				return CatalogError{fmt.Sprintf("SOLUTION: make %s readable or remove it: %v", f, err)}
 			}
 			if !loaded(packName(raw, f)) {
 				if _, err := LoadPack(raw, f); err != nil {

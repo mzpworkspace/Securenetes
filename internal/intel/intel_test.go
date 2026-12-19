@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"io"
 	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -155,5 +156,52 @@ heal:
 	}
 	if r, ok := Report("newtool", nil); !ok || r.Scope != "iot" {
 		t.Fatal("a new pack's tool must be known at once")
+	}
+}
+
+func TestMalformedPackIsRefusedNotLoadedEmpty(t *testing.T) {
+	cases := map[string]string{
+		"":                                    "the file is empty",
+		"pack: e1\ndomain: iot\n":             "adds nothing",
+		"pack: e2\ntechniqes:\n  - {id: X}\n": "field techniqes not found",
+		"pack: e3\ntechniques:\n  - {name: no id, tactic: t}\n":                                      "an id and a name",
+		"pack: e4\ntechniques:\n  - {id: SN-D1, name: a}\n  - {id: SN-D1, name: b}\n":                "listed twice",
+		"pack: e5\nheal_tools:\n  Wall: [prevent]\n":                                                 "give heal tool Wall",
+		"pack: e6\nheal_tools:\n  Wall: {url: u}\n":                                                  "give heal tool Wall",
+		"pack: e7\nattack_tools:\n  t: [T0855]\n":                                                    "write attack tool t",
+		"pack: e8\ntechniques:\n  - {id: SN-E8, name: n, tactic: t}\nheal:\n  SN-E8: \"block it\"\n": "write the heal layers of SN-E8",
+	}
+	before := len(Packs)
+	for body, why := range cases {
+		_, err := LoadPack([]byte(body), "bad.yaml")
+		if err == nil || !strings.Contains(err.Error(), why) || !strings.HasPrefix(err.Error(), "SOLUTION:") {
+			t.Errorf("%q: want a SOLUTION error containing %q, got %v", body, why, err)
+		}
+	}
+	if len(Packs) != before {
+		t.Fatalf("a refused pack must change nothing: %d packs before, %d after", before, len(Packs))
+	}
+}
+
+func TestCatalogFolderFailsClosed(t *testing.T) {
+	t.Setenv("SECURENETES_CATALOG", filepath.Join(t.TempDir(), "missing"))
+	if err := LoadCatalogs(); err == nil || !strings.Contains(err.Error(), "is not one") {
+		t.Fatalf("a catalogue folder that does not exist must be an error, got %v", err)
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "a.yaml"), []byte("pack: hollow\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("SECURENETES_CATALOG", dir)
+	if err := LoadCatalogs(); err == nil || !strings.Contains(err.Error(), "adds nothing") {
+		t.Fatalf("an empty pack in the folder must stop the load, got %v", err)
+	}
+	if err := os.Chmod(filepath.Join(dir, "a.yaml"), 0); err != nil {
+		t.Fatal(err)
+	}
+	if os.Geteuid() != 0 {
+		if err := LoadCatalogs(); err == nil || !strings.Contains(err.Error(), "readable") {
+			t.Fatalf("an unreadable pack must stop the load, not be skipped, got %v", err)
+		}
 	}
 }

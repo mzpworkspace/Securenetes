@@ -35,7 +35,7 @@ jobs:
           ec=0; "$RUNNER_TEMP/bin/staticcheck" ./... > staticcheck.txt 2>&1 || ec=$?
           cat staticcheck.txt
           if [ "$ec" -ne 0 ] && [ "$ec" -ne 1 ]; then echo "staticcheck failed to run (exit $ec)"; exit "$ec"; fi
-          python3 tools/staticgate.py tools/static-baseline.txt staticcheck.txt
+          go run ./internal/devtools/staticgate tools/static-baseline.txt staticcheck.txt
       - name: govulncheck
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
       - name: deadcode report (informational; removals in separate PRs)

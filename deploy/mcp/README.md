@@ -1,7 +1,7 @@
-# Public MCP server (mcp.storive.in)
+# Run the public MCP door on your own server
 
-**SOLUTION:** run `securenetes mcp --http 127.0.0.1:7777 --hosted --trust-proxy` on the server behind Caddy
-(automatic HTTPS). Any AI agent then adds `https://mcp.storive.in/mcp` with no install.
+**SOLUTION:** replace `mcp.example.com` with your domain, then run `securenetes mcp --http 127.0.0.1:7777 --hosted --trust-proxy` on the server behind Caddy
+(automatic HTTPS). Any AI agent then adds `https://mcp.example.com/mcp` with no install.
 
 The public door is Free and limited on purpose. It offers only the tools that read no file and no system:
 `securenetes_intel` (one combined heal plan against attack tools, mapped to ATT&CK) and `securenetes_coverage`.
@@ -14,7 +14,7 @@ Retry-After), 1 MB per request, graceful stop on SIGTERM.
 
 ## 1. DNS
 
-`A` record `mcp` → the server's Elastic IP. Check: `getent hosts mcp.storive.in`.
+`A` record `mcp` → the server's Elastic IP. Check: `getent hosts mcp.example.com`.
 
 ## 2. Security group
 
@@ -43,22 +43,22 @@ Use `GOARCH=arm64` on a Graviton (t4g) server.
 Install Caddy (https://caddyserver.com/docs/install), then add to `/etc/caddy/Caddyfile`:
 
 ```
-mcp.storive.in {
+mcp.example.com {
 	reverse_proxy 127.0.0.1:7777
 }
 ```
 
 ```sh
 sudo systemctl reload caddy
-curl -s https://mcp.storive.in/healthz             # {"ok":true}
+curl -s https://mcp.example.com/healthz             # {"ok":true}
 ```
 
 ## 5. Check from any machine
 
 ```sh
-curl -s https://mcp.storive.in/mcp -H 'Content-Type: application/json' \
+curl -s https://mcp.example.com/mcp -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"securenetes_intel","arguments":{"tools":["Mimikatz"]}}}'
-claude mcp add --transport http securenetes-hosted https://mcp.storive.in/mcp
+claude mcp add --transport http securenetes-hosted https://mcp.example.com/mcp
 ```
 
 ## Size

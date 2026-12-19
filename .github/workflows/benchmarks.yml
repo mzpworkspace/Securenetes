@@ -45,7 +45,7 @@ jobs:
         run: |
           go run golang.org/x/perf/cmd/benchstat@v0.0.0-20261209194708-331cfee220ce bench-base.txt bench-head.txt | tee bench-compare.txt
       - name: regression gate
-        run: python3 tools/benchgate.py bench-base.txt bench-head.txt tools/zeroalloc.txt bench-compare.txt
+        run: go run ./internal/devtools/benchgate bench-base.txt bench-head.txt tools/zeroalloc.txt bench-compare.txt
 
   fuzz:
     runs-on: ubuntu-latest
