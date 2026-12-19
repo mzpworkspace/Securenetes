@@ -41,3 +41,4 @@ Each with the reason it lost.
 | [0002](0002-storage-postgres.md) | Storage: SQLite on one machine, PostgreSQL for the hosted plane | Proposed |
 | 0003 | Public `pkg/` surface for the Enterprise edition (number reserved; referenced by the Enterprise repository) | Not written yet |
 | [0004](0004-runtime-isolation-proof-primitives.md) | Runtime, isolation, proof and patch-verification primitives | Proposed |
+| [0005](0005-language-per-job.md) | The right language for each job (the binary stays Go) | Accepted (2026-12-19) |

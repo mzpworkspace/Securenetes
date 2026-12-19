@@ -84,7 +84,10 @@ That is enough to change this repository well.
    that `securenetes auto` switches on. Knowledge grows through YAML packs, not code.
 4. **Adapters, not copies.** Every open tool runs as a pinned container through the catalogue gate (licence
    allow-list, digest, a real recorded run, outcome heal|jail|plan). We never re-write what an open tool does well.
-5. **One static Go binary.** `CGO_ENABLED=0`, Go only, no new dependency without the founder's written yes.
+5. **One static Go binary, the right language around it.** The binary is Go (`CGO_ENABLED=0`, no new dependency
+   without the founder's written yes). Everything beside it uses the language that is strongest for its job, from
+   the table in [ADR 0005](docs/adr/0005-language-per-job.md) (C for eBPF, Rust for sandboxes, TypeScript for the
+   browser, the SIEM's own query language, ...), never by habit.
 
 **Where a change goes**
 

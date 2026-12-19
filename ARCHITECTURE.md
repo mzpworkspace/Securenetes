@@ -37,8 +37,10 @@ MCP group, or the MCP group imports any of them. `cmd/securenetes/mcpcmd.go` is 
 
 ## Rules of the house
 
-1. **Go only.** The whole product is one Go module at the repo root. The Python engine was retired after
-   every piece matched it (see "Port record" below).
+1. **The binary is Go.** The whole product binary is one Go module at the repo root, `CGO_ENABLED=0`. Around it,
+   each job uses its best language (ADR 0005: C for eBPF, Rust for sandbox drivers, TypeScript for the browser,
+   adapters in any language in their own container); nothing is linked into the binary. The Python engine was
+   retired after every piece matched it (see "Port record" below).
 2. **A pack is a plug**: `Match` (does it fit, from the files), `Scan`, `Heal` (copy + re-scan + `Apply`).
    Adding a domain = adding a pack; the plugin picks it up with no other change.
 3. **Contracts**: `schemas/` holds the shapes every part reads and writes (ScanResult v1; a Go test checks it).

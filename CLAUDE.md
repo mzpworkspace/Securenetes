@@ -105,8 +105,12 @@ Do not ask him to repeat these points.
 
 ## Working rules
 
-- **Go only. One plugin = one Go binary** (`cmd/`, `internal/`, `go.mod`; `ARCHITECTURE.md`); the Python engine was
-  ported at parity (3,719 findings, golden files) and deleted: never add Python back. Every domain is a pack
+- **The binary is Go; around it, the best language for each job** (founder, 2026-12-19; `docs/adr/0005-language-per-job.md`).
+  One plugin = one static Go binary (`cmd/`, `internal/`, `go.mod`, `CGO_ENABLED=0`; `ARCHITECTURE.md`): nothing in
+  another language is linked into it. Python, Ruby, Rust, C, TypeScript and others are allowed beside it (adapters,
+  sidecars, eBPF, the guard, ML, SIEM content), chosen from ADR 0005's table, never by habit (not Python just because an
+  AI writes it easily); each new language lands with its own CI gate. The old Python engine stays deleted (ported at
+  parity: 3,719 findings, golden files). Every domain is a pack
   (`internal/pack`); gate, control-plane API, billing and the Action's PR comment are the same binary.
 - Reply to the founder in Hinglish (short in chat, never short in the work). Product depth comes before the trademark. Auto-fix only when safe (e.g. same-major dependency bumps); destructive actions need approval.
 - Run `gofmt -l cmd internal` (must be empty), `go vet ./...` and `go test ./...` before every push; CI must be
