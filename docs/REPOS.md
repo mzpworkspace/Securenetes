@@ -6,19 +6,20 @@ core as a Go module.
 
 | Repository | Visibility | Licence | What it holds | Connects through |
 |---|---|---|---|---|
-| `Ideolect/Securenetes` | public | Apache-2.0 | The core: engine, adapters catalogue, mirror, proof, heal, plane, agent, CLI, local console | Releases (signed checksums), `/v1` API, catalogue schema |
-| `Ideolect/securenetes-enterprise` | private | proprietary | The commercial edition: hosted multi-tenant console, SSO/SCIM, compliance packs, HA plane | Imports the core's public Go packages (ADR 0003); builds `securenetes-enterprise` |
-| `Ideolect/securenetes-ops` | private | none (config) | Deploy configuration and runbooks for the hosted service | Installs releases by checksum; no product code, no secrets |
-| `Ideolect/ideolect-strategy` | private | none (docs) | Plans, handoff packs, roadmaps, funding documents | Nothing: people read it |
+| `Ideolect/Securenetes` | public | Apache-2.0 | The core: engine, adapters catalogue, mirror, proof, heal, plane, agent, CLI, local console | Releases (checksums), `/v1` API, catalogue and intel schemas |
+| `Ideolect/securenetes-packs` | public | Apache-2.0 | Adapter and intel packs (YAML only), released on their own schedule | `SECURENETES_SCANNERS`, `SECURENETES_CATALOG`; its CI builds the core from `main` and loads every pack through the core's gate |
+| `Ideolect/securenetes-bench` | public | Apache-2.0 | Benchmark targets and answer keys (N3) | The core's CI pulls a pinned commit |
+| `Ideolect/securenetes-siem` | public | Apache-2.0 | Content for Sentinel, Splunk and Elastic that reads Securenetes' OCSF events | The OCSF export (T46) |
+| `Ideolect/securenetes-guard` | public (an ADR decides before code lands) | Apache-2.0 | Browser guard that keeps sensitive data out of AI tools; recognisers run locally | The plane's policy and `/v1` API |
+| `Ideolect/.github` | public | Apache-2.0 | Organisation profile and default security, contributing, conduct and support files, issue forms, PR template | GitHub applies it to every repository that has none of its own |
+| `Ideolect/Securenetes-Enterprise` | internal | proprietary | The commercial edition | Imports the core's public Go packages (ADR 0003); builds `securenetes-enterprise` |
+| `Ideolect/Securenetes-ops` | internal | internal | Deploy configuration and runbooks for the hosted service; CI runs gitleaks | Installs releases by checksum; no product code, no secrets |
+| `Ideolect/Ideolect-Starategy` | internal | internal | Plans, business decisions, handoff packs, team lanes | Nothing: people read it |
 
-Later, when their task needs them:
+Still to make when N3 needs it: a private holdout set of answer keys, so scores cannot be tuned to the test.
 
-| Repository | Visibility | When | Why separate |
-|---|---|---|---|
-| `Ideolect/securenetes-bench` | public | with N3 | Benchmark apps and answer keys are large; the core CI pulls a pinned commit |
-| `Ideolect/securenetes-bench-holdout` | private | with N3 | Hidden answer keys, so scores cannot be tuned to the test |
-| `Ideolect/securenetes-packs` | public | when the catalogue passes about 50 adapters | Adapter YAML released on its own schedule, signed; loaded through `$SECURENETES_SCANNERS` |
-| `Ideolect/securenetes-guard` | public or private (ADR first) | after T72 | A browser extension that stops sensitive data being pasted into AI tools; JavaScript, distributed through browser stores |
+Every satellite repository carries the `Ideolect · Securenetes` header on every file, and its CI fails a file
+without it (`tools/check-mark.sh`). The core does not carry the header yet.
 
 ## Rules
 
